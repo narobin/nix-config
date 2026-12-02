@@ -36,7 +36,7 @@
       };
 
       services.tailscale.butler.services.hass = lib.mkIf cfg.configureTailscale {
-        https = config.services.home-assistant.config.http.server_port;
+        https = 8123;
       };
     };
 }
