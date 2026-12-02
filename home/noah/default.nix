@@ -44,7 +44,7 @@ in
       ./chromium.nix
       ./1password.nix
       ./neovim.nix
-      ./direnv.nix
+      ./env.nix
       ./niri.nix
       ./zellij.nix
     ];
