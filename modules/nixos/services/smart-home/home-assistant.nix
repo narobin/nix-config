@@ -20,6 +20,7 @@
           "thread"
           "roomba"
           "ecobee"
+          "systemmonitor"
         ];
 
         config = {
