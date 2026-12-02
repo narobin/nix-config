@@ -21,6 +21,7 @@
           "roomba"
           "ecobee"
           "systemmonitor"
+          "apple_tv"
         ];
 
         config = {
