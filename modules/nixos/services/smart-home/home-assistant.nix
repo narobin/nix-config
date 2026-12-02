@@ -22,6 +22,7 @@
           "ecobee"
           "systemmonitor"
           "apple_tv"
+          "tailscale"
         ];
 
         config = {
