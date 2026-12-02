@@ -68,6 +68,7 @@
     enableMetering = true;
     waterMeterId = "1551542066";
     energyMeterId = "43724105";
+    configureTailscale = true;
   };
 
   networking.hostName = "vrrr";
