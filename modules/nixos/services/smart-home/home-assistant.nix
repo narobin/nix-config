@@ -23,29 +23,13 @@
         ];
 
         config = {
-          # Includes dependencies for a basic setup
-          # https://www.home-assistant.io/integrations/default_config/
-          # default_config = { };
-
           homeassistant = {
             unit_system = "metric";
           };
 
-          # mqtt = {
-          #   broker = "127.0.0.1";
-          #   port = toString (builtins.head config.services.mosquitto.listeners).port;
-
-          #   sensor = [
-          #     {
-          #       name = "Water Meter";
-          #       state_topic = "rtlamr/${cfg.waterMeterId}/state";
-          #       value_template = "{{ value_json.Consumption }}";
-          #       unit_of_measurment = "ft³";
-          #       device_class = "water";
-          #       state_class = "total_increasing";
-          #     }
-          #   ];
-          # };
+          "automation ui" = "!include automations.yaml";
+          "scene ui" = "!include scenes.yaml";
+          "script ui" = "!include scripts.yaml";
         };
       };
     };
