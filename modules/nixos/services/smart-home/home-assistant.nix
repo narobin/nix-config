@@ -23,6 +23,8 @@
         ];
 
         config = {
+          default_config = { };
+
           homeassistant = {
             unit_system = "metric";
           };
