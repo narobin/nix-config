@@ -21,5 +21,6 @@
       ouch
     ]
     ++ lib.optionals config.mySystem.enableGui [
+      bitwarden-desktop
     ];
 }
