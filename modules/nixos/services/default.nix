@@ -11,5 +11,6 @@
     ./blocky.nix
     ./miniflux.nix
     ./smart-home
+    ./storage
   ];
 }
