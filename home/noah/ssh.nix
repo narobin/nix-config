@@ -32,7 +32,7 @@ in
 
       "local-1password-agent" = lib.hm.dag.entryBefore [ "*" ] {
         header = ''Match host * exec "/bin/sh -c 'test ''${#SSH_CONNECTION} -eq 0'"'';
-        IdentityAgent = ''"${onePasswordPath}"'';
+        IdentityAgent = onePasswordPath;
       };
 
       "*" = {
