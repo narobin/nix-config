@@ -5,6 +5,26 @@
   ...
 }:
 {
+  home.sessionVariables = {
+    EDITOR = lib.mkForce "nvim";
+    VISUAL = lib.mkForce "nvim";
+    PAGER = "moor";
+    SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
+  };
+
+  home.shell.enableFishIntegration = true;
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    enableFishIntegration = false;
+  };
+
+  programs.devenv = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
   programs.zsh = {
     enable = true;
     initContent = ''
@@ -15,13 +35,6 @@
         exec ${lib.getExe pkgs.fish} --login
       fi
     '';
-  };
-
-  home.sessionVariables = {
-    EDITOR = lib.mkForce "nvim";
-    VISUAL = lib.mkForce "nvim";
-    PAGER = "moor";
-    SOPS_AGE_KEY_FILE = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
   };
 
   programs.fish = {
