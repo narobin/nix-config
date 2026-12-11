@@ -1,0 +1,15 @@
+automation:
+  - alias: "Sensor Action When Zone Was Empty Recently"
+    triggers:
+      - trigger: door.opened
+        target:
+          entity_id: binary_sensor.entryway_front_door_door
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.home_was_empty_last_5_minutes
+        state: "on"
+      - condition: sun.is_set
+    actions:
+      - action: fan.turn_on
+        target:
+          entity_id: fan.office_desk_fan

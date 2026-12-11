@@ -35,6 +35,9 @@
           "automation ui" = "!include automations.yaml";
           "scene ui" = "!include scenes.yaml";
           "script ui" = "!include scripts.yaml";
+
+          "automation manual" = "!include ${./hass/automations.yaml}";
+          template = "!include ${./hass/template.yaml}";
         };
       };
 

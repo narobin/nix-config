@@ -1,0 +1,10 @@
+template:
+  - trigger:
+      - trigger: state
+        entity_id: zone.home
+        to: "0"
+    binary_sensor:
+      - name: "Home was Empty Last 5 Mins"
+        state: "on"
+        auto_off: false
+        delay_off: "00:05:00"
