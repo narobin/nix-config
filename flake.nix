@@ -46,7 +46,6 @@
               ];
             }
             sops-nix.darwinModules.sops
-            ./profiles
             module
           ];
         };
@@ -71,7 +70,6 @@
               };
             }
             sops-nix.nixosModules.sops
-            ./profiles
             module
           ];
         };

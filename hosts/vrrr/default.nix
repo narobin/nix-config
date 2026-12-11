@@ -6,6 +6,7 @@
     ../../home/noah
     ./hardware.nix
     ./system.nix
+    ../../profiles/kybernet
   ];
 
   mySystem = {
