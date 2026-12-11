@@ -7,4 +7,6 @@ _: {
       options = "--delete-older-than 14d";
     };
   };
+
+  programs.nix-ld.enable = true;
 }
