@@ -4,6 +4,9 @@
   config,
   ...
 }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
+in
 {
   home.sessionVariables = {
     EDITOR = lib.mkForce "nvim";
@@ -42,11 +45,16 @@
       enable = true;
 
       shellAbbrs = {
-        drs = "sudo darwin-rebuild switch --flake .#";
-        nrs = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
-        "nrs." = "sudo nixos-rebuild switch --flake .#";
         zed = "zeditor .";
         gamend = "git commit -a --amend --no-edit";
+      }
+      // lib.optionalAttrs isLinux {
+        rebuild = "sudo nixos-rebuild switch --flake .#";
+        rrebuild = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
+      }
+      // lib.optionalAttrs isDarwin {
+        rebuild = "sudo darwin-rebuild switch --flake .#";
+        rrebuild = "sudo darwin-rebuild switch --flake github:narobin/nix-config# --refresh";
       };
 
       shellAliases = {
