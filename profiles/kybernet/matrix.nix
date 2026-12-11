@@ -63,7 +63,7 @@ in
         };
       };
 
-      cloudflared.tunnels."kybernet".ingress =
+      cloudflared.tunnels.${profileCfg.cloudflareTunnelId}.ingress =
         let
           matrixPort = lib.toString (lib.head serviceCfg.global.port);
         in

@@ -21,18 +21,16 @@ in
       };
 
       templates."kybernet-tunnel.json" = {
-        content = ''
-          {
-            "AccountTag": "${config.sops.placeholder."cloudflare/kybernet/account-tag"}",
-            "TunnelSecret": "${config.sops.placeholder."cloudflare/kybernet/tunnel-secret"}",
-            "TunnelID": "${config.sops.placeholder."cloudflare/kybernet/tunnel-id"}"
-          }
-        '';
+        content = builtins.toJSON {
+          AccountTag = config.sops.placeholder."cloudflare/kybernet/account-tag";
+          TunnelSecret = config.sops.placeholder."cloudflare/kybernet/tunnel-secret";
+          TunnelID = profileCfg.cloudflareTunnelId;
+        };
       };
     };
 
     services.cloudflared.tunnels.${profileCfg.cloudflareTunnelId} = {
-      # certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
+      certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
       credentialsFile = config.sops.templates."kybernet-tunnel.json".path;
       default = "http_status:404";
     };

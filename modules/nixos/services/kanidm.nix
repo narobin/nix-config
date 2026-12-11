@@ -60,13 +60,11 @@
         };
 
         templates."kanidm-tunnel.json" = {
-          content = ''
-            {
-              "AccountTag": "${config.sops.placeholder."cloudflare/kanidm/account-tag"}",
-              "TunnelSecret": "${config.sops.placeholder."cloudflare/kanidm/tunnel-secret"}",
-              "TunnelID": "${config.sops.placeholder."cloudflare/kanidm/tunnel-id"}"
-            }
-          '';
+          content = builtins.toJSON {
+            AccountTag = config.sops.placeholder."cloudflare/kanidm/account-tag";
+            TunnelSecret = config.sops.placeholder."cloudflare/kanidm/tunnel-secret";
+            TunnelID = config.sops.placeholder."cloudflare/kanidm/tunnel-id";
+          };
         };
       };
 
@@ -116,6 +114,7 @@
               "forgejo_users"
               "vaultwarden_users"
               "miniflux_users"
+              "matrix_users"
             ];
           };
           "noah" = {
@@ -128,6 +127,7 @@
               "forgejo_admins"
               "vaultwarden_users"
               "miniflux_users"
+              "matrix_users"
             ];
           };
         };
