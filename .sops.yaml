@@ -8,5 +8,3 @@ creation_rules:
       - age:
           - *codifier_noah
           - *vrrr_host
-
-

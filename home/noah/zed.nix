@@ -32,7 +32,7 @@
           nickname = "vrrr";
         }
       ];
-      # disable_ai = true;
+      disable_ai = true;
       base_keymap = "VSCode";
       vim_mode = true;
       telemetry = {
