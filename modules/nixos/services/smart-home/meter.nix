@@ -24,7 +24,7 @@
       rtlamrConfig = {
         mqtt = {
           host = "10.88.0.1";
-          port = (builtins.head config.services.mosquitto.listeners).port;
+          inherit ((builtins.head config.services.mosquitto.listeners)) port;
           ha_autodiscovery = true;
         };
         meters = [

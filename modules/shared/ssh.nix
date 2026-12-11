@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   programs.ssh.extraConfig = ''
     Host *.aegean-penny.ts.net
       ForwardAgent yes
@@ -14,4 +13,3 @@
       ControlPersist 10m
   '';
 }
-

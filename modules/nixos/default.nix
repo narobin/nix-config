@@ -6,6 +6,5 @@
     ./hardware
     ./security
     ./services
-    # ./benchmarks
   ];
 }

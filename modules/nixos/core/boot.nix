@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   security = {
     # lockKernelModules = true;
     protectKernelImage = true;

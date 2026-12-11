@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+_: {
   system.defaults = {
     dock = {
       autohide = true;

@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -21,7 +20,6 @@
   config =
     let
       cfg = config.services.forgejo;
-      runner-cfg = config.services.forgejo-runner;
       secrets = config.sops.secrets;
       srv = cfg.settings.server;
       hostname = "forge.aegean-penny.ts.net";

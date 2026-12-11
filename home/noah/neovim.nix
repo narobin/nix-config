@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   programs.neovim = {
     enable = true;
     initLua = ''

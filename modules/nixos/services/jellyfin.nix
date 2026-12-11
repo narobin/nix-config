@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -44,7 +43,7 @@
         enable = true;
         openFirewall = true;
 
-        dataDir = cfg.dataDir;
+        inherit (cfg) dataDir;
 
         hardwareAcceleration = {
           enable = cfg.hardwareAcceleration.enable;

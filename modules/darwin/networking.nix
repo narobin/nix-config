@@ -1,5 +1,4 @@
-{ pkgs, ... }:
-{
+_: {
   networking.applicationFirewall = {
     enable = true;
     allowSigned = true;

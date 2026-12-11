@@ -1,7 +1,23 @@
 {
   pkgs,
+  lib,
   ...
 }:
+let
+  statixScript = pkgs.writeShellScript "statix-staged-errors-only" ''
+    status=0
+    for file in "$@"; do
+      # Print readable warnings and errors to the commit output
+      ${lib.getExe pkgs.statix} check "$file" || true
+
+      # Fail the commit only when errfmt reports an Error-level finding
+      if ${lib.getExe pkgs.statix} check -o errfmt "$file" 2>/dev/null | ${lib.getExe pkgs.gnugrep} -Eq '>[0-9]+:[0-9]+:E(rror)?:'; then
+        status=1
+      fi
+    done
+    exit "$status"
+  '';
+in
 {
   packages = with pkgs; [
     nixd
@@ -17,11 +33,23 @@
     kanidm_1_12
   ];
 
-  git-hooks.hooks = {
-    nixfmt.enable = true;
-    statix.enable = true;
-    deadnix.enable = true;
-    gitleaks.enable = true;
+  git-hooks = {
+    package = pkgs.prek;
+    hooks = {
+      nixfmt = {
+        enable = true;
+        # TODO: waiting for prek update
+        # raw.stage_fixed = true;
+      };
+      statix = {
+        enable = true;
+        verbose = true;
+        pass_filenames = lib.mkForce true;
+        entry = lib.mkForce "${statixScript}";
+      };
+      deadnix.enable = true;
+      gitleaks.enable = true;
+    };
   };
 
   scripts = {
@@ -29,6 +57,11 @@
     lint.exec = ''
       statix check .
       deadnix --fail .
+    '';
+    lint-fix.exec = ''
+      statix fix .
+      deadnix --edit .
+      nixfmt .
     '';
     check.exec = "nix flake check --all-systems --keep-going";
     # Swap `os` for `darwin` (macOS) or `home` (standalone Home Manager)
