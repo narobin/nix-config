@@ -14,56 +14,58 @@
 
   home.shell.enableFishIntegration = true;
 
-  programs.direnv = {
-    enable = true;
-    nix-direnv.enable = true;
-    enableFishIntegration = false;
-  };
-
-  programs.devenv = {
-    enable = true;
-    enableFishIntegration = true;
-  };
-
-  programs.zsh = {
-    enable = true;
-    initContent = ''
-      if [[ $- == *i* ]] \
-        && [ -z "$ZSH_EXECUTION_STRING" ] \
-        && [[ "$(ps -p $PPID -o comm=)" != *fish* ]]
-      then
-        exec ${lib.getExe pkgs.fish} --login
-      fi
-    '';
-  };
-
-  programs.fish = {
-    enable = true;
-
-    shellAbbrs = {
-      drs = "sudo darwin-rebuild switch --flake .#";
-      nrs = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
-      "nrs." = "sudo nixos-rebuild switch --flake .#";
-      zed = "zeditor .";
+  programs = {
+    direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+      enableFishIntegration = false;
     };
 
-    shellAliases = {
-      vi = "nvim";
-      vim = "nvim";
+    devenv = {
+      enable = true;
+      enableFishIntegration = true;
     };
 
-    interactiveShellInit = ''
-      set -g fish_greeting
+    zsh = {
+      enable = true;
+      initContent = ''
+        if [[ $- == *i* ]] \
+          && [ -z "$ZSH_EXECUTION_STRING" ] \
+          && [[ "$(ps -p $PPID -o comm=)" != *fish* ]]
+        then
+          exec ${lib.getExe pkgs.fish} --login
+        fi
+      '';
+    };
 
-      fish_vi_key_bindings
-    '';
+    fish = {
+      enable = true;
 
-    plugins = [ ];
-  };
+      shellAbbrs = {
+        drs = "sudo darwin-rebuild switch --flake .#";
+        nrs = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
+        "nrs." = "sudo nixos-rebuild switch --flake .#";
+        zed = "zeditor .";
+      };
 
-  programs.zoxide = {
-    enable = true;
-    enableFishIntegration = true;
-    enableZshIntegration = true;
+      shellAliases = {
+        vi = "nvim";
+        vim = "nvim";
+      };
+
+      interactiveShellInit = ''
+        set -g fish_greeting
+
+        fish_vi_key_bindings
+      '';
+
+      plugins = [ ];
+    };
+
+    zoxide = {
+      enable = true;
+      enableFishIntegration = true;
+      enableZshIntegration = true;
+    };
   };
 }
