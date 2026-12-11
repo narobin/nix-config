@@ -23,6 +23,7 @@
       nix-darwin,
       home-manager,
       sops-nix,
+      ...
     }@inputs:
     let
       mkDarwinHost =
