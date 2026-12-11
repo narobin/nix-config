@@ -8,7 +8,7 @@
     - condition: template
       value_template: |
         {{ states('zone.home') | int(0) == 0 or
-            (now() - states.zone.home.last_changed) <= timedelta(minutes=5) }
+            (now() - states.zone.home.last_changed) <= timedelta(minutes=5) }}
     - condition: sun.is_set
   actions:
     - action: fan.turn_on
