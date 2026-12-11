@@ -28,7 +28,7 @@
       };
       ssh_connections = [
         {
-          host = "vrrr";
+          host = "vrrr.aegean-penny.ts.net";
           nickname = "vrrr";
         }
       ];

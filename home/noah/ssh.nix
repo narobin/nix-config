@@ -1,4 +1,16 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
+let
+  onePasswordPath =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "\"${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock\""
+    else
+      "${config.home.homeDirectory}/.1password/agent.sock";
+in
 {
   home.file.".ssh/github.pub".source = ./resources/github.pub;
   home.file.".ssh/remote-access.pub".source = ./resources/remote-access.pub;
@@ -13,15 +25,18 @@
         IdentityFile = "~/.ssh/github.pub";
       };
 
-      "*.aegean-penny.ts.net" = lib.hm.dag.entryBefore [ "*" ] {
+      "*.aegean-penny.ts.net" = lib.hm.dag.entryBefore [ "local-1password-agent" ] {
         IdentitiesOnly = "yes";
         IdentityFile = "~/.ssh/remote-access.pub";
       };
 
+      "local-1password-agent" = lib.hm.dag.entryBefore [ "*" ] {
+        header = ''Match host * exec "/bin/sh -c 'test ''${#SSH_CONNECTION} -eq 0'"'';
+        IdentityAgent = ''"${onePasswordPath}"'';
+      };
+
       "*" = {
         IdentityAgent = "$SSH_1P_SOCK";
-        IdentitiesOnly = "yes";
-        IdentityFile = "~/.ssh/remote-access.pub";
 
         ServerAliveInterval = 60;
         ServerAliveCountMax = 3;
@@ -37,4 +52,10 @@
       };
     };
   };
+
+  programs.fish.interactiveShellInit = ''
+    if test -z "$SSH_CONNECTION"; and test -S "${onePasswordPath}"
+      set -gx SSH_AUTH_SOCK "${onePasswordPath}"
+    end
+  '';
 }
