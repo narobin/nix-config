@@ -31,6 +31,7 @@ in
     age
     git
     kanidm_1_12
+    cloudflared
   ];
 
   git-hooks = {

@@ -71,6 +71,12 @@
     configureTailscale = true;
   };
 
+  my.profile.kybernet = {
+    enable = true;
+    baseDomain = "kyber.land";
+    cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
+  };
+
   networking.hostName = "vrrr";
   nixpkgs.hostPlatform = "x86_64-linux";
   system.stateVersion = "26.05";

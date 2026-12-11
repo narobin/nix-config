@@ -71,7 +71,7 @@
       };
 
       services.cloudflared.tunnels."kanidm" = lib.mkIf (cfg.mode == "tunnel") {
-        certificateFile = config.sops.secrets."cloudflare/kanidm/tunnel-cert".path;
+        certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
         credentialsFile = config.sops.templates."kanidm-tunnel.json".path;
         default = "http_status:404";
         ingress = {
