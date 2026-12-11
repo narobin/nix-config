@@ -1,0 +1,14 @@
+[
+  {
+    "label": "Nix: Lint",
+    "command": "lint"
+  },
+  {
+    "label": "Nix: Flake Check",
+    "command": "check"
+  },
+  {
+    "label": "Nix: Dry-Test System",
+    "command": "test-build"
+  }
+]

@@ -15,17 +15,14 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    flake-utils.url = "github:numtide/flake-utils";
   };
 
   outputs =
     {
-      self,
       nixpkgs,
       nix-darwin,
       home-manager,
       sops-nix,
-      flake-utils,
     }@inputs:
     let
       mkDarwinHost =
@@ -41,7 +38,7 @@
               home-manager.extraSpecialArgs = { inherit inputs; };
 
               home-manager.sharedModules = [
-                ({ ... }: {
+                (_: {
                   home.stateVersion = "26.05";
                   programs.home-manager.enable = true;
                 })
@@ -64,7 +61,7 @@
               home-manager.extraSpecialArgs = { inherit inputs; };
 
               home-manager.sharedModules = [
-                ({ ... }: {
+                (_: {
                   home.stateVersion = "26.05";
                   programs.home-manager.enable = true;
                 })
@@ -85,34 +82,5 @@
         throne-console = mkDarwinHost ./hosts/throne-console;
         codifier = mkDarwinHost ./hosts/codifier;
       };
-    }
-    //
-      flake-utils.lib.eachSystem
-        [
-          "x86_64-linux"
-          "aarch64-darwin"
-        ]
-        (
-          system:
-          let
-            pkgs = import nixpkgs { inherit system; };
-          in
-          {
-            devShells.default = pkgs.mkShell {
-              buildInputs = with pkgs; [
-                nil
-                nixd
-                nixfmt
-                git
-                sops
-                age
-                fish
-                just
-                kanidm_1_12
-              ];
-
-              env.KANIDM_URL = "https://idm.narobin.com";
-            };
-          }
-        );
+    };
 }

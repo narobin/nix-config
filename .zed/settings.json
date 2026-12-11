@@ -5,32 +5,29 @@
 {
   "languages": {
     "Nix": {
-      "language_servers": ["nil", "nixd"],
+      "tab_size": 2,
+      "language_servers": ["nixd", "!nil"],
+      "formatter": {
+        "external": {
+          "command": "nixfmt"
+        }
+      }
     },
   },
   "lsp": {
-    "nil": {
-      "initialization_options": {
-        "formatting": {
-          "command": ["nixfmt"],
-        },
-      },
-      "settings": {
-        "diagnostics": {
-          "ignored": ["unused_binding"],
-        },
-      },
-    },
     "nixd": {
       "settings": {
+        "formatting": {
+          "command": ["nixfmt"]
+        },
         "nixos": {
           "expr": "(builtins.getFlake (toString ./.)).nixosConfigurations.vrrr.options",
         },
         "darwin": {
-          "expr": "(builtins.getFlake (toString ./.)).nixosConfigurations.codifier.options",
+          "expr": "(builtins.getFlake (toString ./.)).darwinConfigurations.codifier.options",
         },
         "home_manager": {
-          "expr": "(builtins.getFlake (toString ./.)).homeConfigurations.\"noah@codifier\".options",
+          "expr": "(builtins.getFlake (builtins.toString ./.)).nixosConfigurations.vrrr.options.home-manager.users.type.getSubOptions []",
         },
       },
     },

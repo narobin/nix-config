@@ -45,7 +45,25 @@
         light = "Gruvbox Light";
         dark = "Gruvbox Dark";
       };
-      load_direnv = "shell_hook";
+      load_direnv = "direct";
+      languages = {
+        Nix = {
+          tab_size = 2;
+          language_servers = [
+            "nixd"
+            "!nil"
+          ];
+          formatter = {
+            external = {
+              command = "nixfmt";
+              options = [
+                "--quiet"
+                "--"
+              ];
+            };
+          };
+        };
+      };
     };
     userKeymaps = [
       {
