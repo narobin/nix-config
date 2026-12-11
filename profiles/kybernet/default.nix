@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./matrix.nix
+    ./cloudflare.nix
   ];
 
   options.my.profile.kybernet = {

@@ -46,6 +46,7 @@
         nrs = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
         "nrs." = "sudo nixos-rebuild switch --flake .#";
         zed = "zeditor .";
+        gamend = "git commit -a --amend --no-edit";
       };
 
       shellAliases = {
