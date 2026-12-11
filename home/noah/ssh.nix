@@ -22,6 +22,7 @@ in
     settings = {
       "github.com" = lib.hm.dag.entryBefore [ "*.aegean-penny.ts.net" ] {
         User = "git";
+        IdentitiesOnly = "yes";
         IdentityFile = "~/.ssh/github.pub";
       };
 
@@ -36,8 +37,6 @@ in
       };
 
       "*" = {
-        IdentityAgent = "$SSH_1P_SOCK";
-
         ServerAliveInterval = 60;
         ServerAliveCountMax = 3;
         TCPKeepAlive = "yes";
