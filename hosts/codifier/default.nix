@@ -10,14 +10,11 @@
 
   mySystem.enableGui = true;
 
-  homebrew.casks = [
-  ];
-
   services.tailscale.enable = true;
 
   networking.hostName = "codifier.narobin.com";
   networking.localHostName = "codifier";
   networking.computerName = "Codifier";
   nixpkgs.hostPlatform = "aarch64-darwin";
-  system.stateVersion = 6;
+  system.stateVersion = 7;
 }

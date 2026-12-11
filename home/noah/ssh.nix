@@ -7,7 +7,7 @@
 let
   onePasswordPath =
     if pkgs.stdenv.hostPlatform.isDarwin then
-      "\"${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock\""
+      "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
     else
       "${config.home.homeDirectory}/.1password/agent.sock";
 in
@@ -32,7 +32,7 @@ in
 
       "local-1password-agent" = lib.hm.dag.entryBefore [ "*" ] {
         header = ''Match host * exec "/bin/sh -c 'test ''${#SSH_CONNECTION} -eq 0'"'';
-        IdentityAgent = onePasswordPath;
+        IdentityAgent = ''"${onePasswordPath}"'';
       };
 
       "*" = {

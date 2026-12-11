@@ -1,14 +1,26 @@
 { pkgs, ... }:
 {
-  # nix.package = pkgs.nix;
+  nixpkgs.config = {
+    hardeningSpace = [
+      "pie"
+      "format"
+      "fortify"
+      "stackprotector"
+      "relro"
+      "bindnow"
+    ];
 
-  #nix.settings.experimental-features = [ "nix-command" "flakes" ];
+    allowUnfree = true;
+  };
 
-  #nix.gc = {
-  #  automatic = true;
-  #  interval.day = 7;
-  #  options = "--delete-older-than 14d";
-  #};
-  
-  nixpkgs.config.allowUnfree = true;
+  nix = {
+    package = pkgs.lixPackageSets.stable.lix;
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      auto-optimise-store = true;
+    };
+  };
 }

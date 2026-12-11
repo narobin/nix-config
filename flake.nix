@@ -3,10 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    determinate = {
-      url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -25,7 +21,6 @@
   outputs =
     {
       self,
-      determinate,
       nixpkgs,
       nix-darwin,
       home-manager,
@@ -39,7 +34,6 @@
           system = "aarch64-darwin";
           specialArgs = { inherit inputs; };
           modules = [
-            determinate.darwinModules.default
             home-manager.darwinModules.home-manager
             {
               home-manager.useGlobalPkgs = true;
@@ -54,9 +48,6 @@
               ];
             }
             sops-nix.darwinModules.sops
-            ({ ... }: {
-              determinateNix.enable = true;
-            })
             module
           ];
         };
@@ -116,8 +107,8 @@
                 sops
                 age
                 fish
-                kanidm_1_11
                 just
+                kanidm_1_12
               ];
 
               env.KANIDM_URL = "https://idm.narobin.com";
