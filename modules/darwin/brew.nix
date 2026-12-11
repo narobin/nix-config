@@ -16,7 +16,7 @@
       "onedrive"
       "moonlight"
       "zotero"
-      "microsoft-word"
+      "microsoft-teams"
     ];
 
     masApps = {
