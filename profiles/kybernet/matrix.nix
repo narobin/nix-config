@@ -63,13 +63,17 @@ in
         };
       };
 
-      cloudflared.tunnels."kybernet".ingress = {
-        ${domain} = "http://127.0.0.1:${lib.head serviceCfg.global.port}";
-        ${profileCfg.baseDomain} = {
-          path = "^/\\.well-known/matrix/.*";
-          service = "http://127.0.0.1:${lib.head serviceCfg.global.port}";
+      cloudflared.tunnels."kybernet".ingress =
+        let
+          matrixPort = lib.toString (lib.head serviceCfg.global.port);
+        in
+        {
+          ${domain} = "http://127.0.0.1:${matrixPort}";
+          ${profileCfg.baseDomain} = {
+            path = "^/\\.well-known/matrix/.*";
+            service = "http://127.0.0.1:${matrixPort}";
+          };
         };
-      };
     };
   };
 }
