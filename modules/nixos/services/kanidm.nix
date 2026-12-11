@@ -36,7 +36,7 @@
           "cloudflare/kanidm/account-tag" = { };
           "cloudflare/kanidm/tunnel-secret" = { };
           "cloudflare/kanidm/tunnel-id" = { };
-          "cloudflare/kanidm/tunnel-cert" = { };
+          "cloudflare/tunnel-cert" = { };
           "cloudflare/kanidm/certificate" = {
             owner = "kanidm";
             group = "kanidm";
