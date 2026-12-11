@@ -16,19 +16,15 @@
       "onedrive"
       "moonlight"
       "zotero"
-      "steam"
+      "microsoft-word"
     ];
 
     masApps = {
       "Reeder" = 6475002485;
       "Things" = 904280696;
-      "Mela" = 1568924476;
       "Numbers" = 361304891;
-      "PowerPoint" = 462062816;
       "Excel" = 462058435;
-      "Word" = 462054704;
       "Amphetamine" = 937984704;
-      "Current" = 6758530974;
     };
 
     onActivation = {
