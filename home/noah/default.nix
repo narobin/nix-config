@@ -46,6 +46,7 @@ in
       ./neovim.nix
       ./niri.nix
       ./zellij.nix
+      ./matrix.nix
     ];
   };
 }
