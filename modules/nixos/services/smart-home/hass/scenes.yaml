@@ -1,0 +1,12 @@
+- id: arrive_home
+  name: Arrive Home
+  entities:
+      light.living_room_lamp:
+          state: "on"
+          brightness_pct: 100
+      light.office_desk_lamp:
+          state: "on"
+          brightness_pct: 100
+      light.office_tree_lamp:
+          state: "on"
+          brightness_pct: 100
