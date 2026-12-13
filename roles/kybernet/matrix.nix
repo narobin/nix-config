@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  profileCfg = config.my.profiles.kybernet;
+  profileCfg = config.my.roles.kybernet;
   serviceCfg = config.services.matrix-continuwuity.settings;
   domain = "matrix.${profileCfg.baseDomain}";
 in

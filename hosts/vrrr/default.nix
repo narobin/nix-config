@@ -6,7 +6,7 @@
     ../../home/noah
     ./hardware.nix
     ./system.nix
-    ../../profiles/kybernet
+    ../../roles/kybernet
   ];
 
   mySystem = {
@@ -72,8 +72,7 @@
     configureTailscale = true;
   };
 
-  my.profiles.kybernet = {
-    enable = true;
+  my.roles.kybernet = {
     baseDomain = "kyber.land";
     cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
   };
