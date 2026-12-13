@@ -1,7 +1,7 @@
 { config, ... }:
 {
   sops.secrets."vrrr/tailscale-key" = {
-    sopsFile = ../../../secrets/vrrr.yaml;
+    sopsFile = ../../secrets/vrrr.yaml;
   };
 
   networking.firewall = {

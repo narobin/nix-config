@@ -1,6 +1,7 @@
 { config, ... }:
 let
   cfg = config.my.profiles.aegean;
+  srvCfg = config.services.immich;
   secrets = config.sops.secrets;
   hostname = "capture.${cfg.baseDomain}";
 in
@@ -12,7 +13,7 @@ in
     };
   };
 
-  my.services.tailscale-butler.services.capture.https = cfg.port;
+  my.services.tailscale-butler.services.capture.https = srvCfg.port;
 
   services = {
     immich = {

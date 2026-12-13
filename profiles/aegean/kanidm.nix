@@ -64,7 +64,7 @@ in
         settings = {
           bindaddress = "127.0.0.1:8443";
           domain = cfg.idmRoot;
-          origin = cfg.idmDomain;
+          origin = "https://${cfg.idmDomain}";
           tls_chain = config.sops.secrets."cloudflare/kanidm/certificate".path;
           tls_key = config.sops.secrets."cloudflare/kanidm/private-key".path;
         };
