@@ -29,24 +29,6 @@
         }
       ];
 
-      services.miniflux = {
-        config = lib.mkMerge [
-          {
-            LISTEN_ADDR = "127.0.0.1:${toString cfg.port}";
-          }
-
-          (lib.mkIf cfg.configureKanidm {
-            DISABLE_LOCAL_AUTH = 1;
-            OAUTH2_PROVIDER = "oidc";
-            OAUTH2_CLIENT_ID = "miniflux";
-            OAUTH2_REDIRECT_URL = "https://${cfg.hostname}/oauth2/oidc/callback";
-            OAUTH2_OIDC_DISCOVERY_ENDPOINT = "${config.services.kanidm.server.settings.origin}/oauth2/openid/miniflux";
-            OAUTH2_USER_CREATION = 1;
-          })
-        ];
-        adminCredentialsFile = config.sops.templates."miniflux.env".path;
-      };
-
       sops = {
         secrets = {
           "miniflux/admin-username" = { };
@@ -66,28 +48,48 @@
         };
       };
 
-      services.kanidm.provision = lib.mkIf cfg.configureKanidm {
-        groups = {
-          "miniflux_users" = { };
+      services = {
+        miniflux = {
+          config = lib.mkMerge [
+            {
+              LISTEN_ADDR = "127.0.0.1:${toString cfg.port}";
+            }
+
+            (lib.mkIf cfg.configureKanidm {
+              DISABLE_LOCAL_AUTH = 1;
+              OAUTH2_PROVIDER = "oidc";
+              OAUTH2_CLIENT_ID = "miniflux";
+              OAUTH2_REDIRECT_URL = "https://${cfg.hostname}/oauth2/oidc/callback";
+              OAUTH2_OIDC_DISCOVERY_ENDPOINT = "${config.services.kanidm.server.settings.origin}/oauth2/openid/miniflux";
+              OAUTH2_USER_CREATION = 1;
+            })
+          ];
+          adminCredentialsFile = config.sops.templates."miniflux.env".path;
         };
 
-        systems.oauth2."miniflux" = {
-          displayName = "Miniflux";
-          originLanding = "https://${cfg.hostname}";
-          originUrl = [
-            "https://${cfg.hostname}/oauth2/oidc/callback"
-          ];
-          basicSecretFile = config.sops.secrets."kanidm/miniflux-basic-secret".path;
-          scopeMaps."miniflux_users" = [
-            "openid"
-            "email"
-            "profile"
-          ];
-        };
-      };
+        kanidm.provision = lib.mkIf cfg.configureKanidm {
+          groups = {
+            "miniflux_users" = { };
+          };
 
-      services.tailscale.butler.services.miniflux = lib.mkIf cfg.configureTailscale {
-        https = cfg.port;
+          systems.oauth2."miniflux" = {
+            displayName = "Miniflux";
+            originLanding = "https://${cfg.hostname}";
+            originUrl = [
+              "https://${cfg.hostname}/oauth2/oidc/callback"
+            ];
+            basicSecretFile = config.sops.secrets."kanidm/miniflux-basic-secret".path;
+            scopeMaps."miniflux_users" = [
+              "openid"
+              "email"
+              "profile"
+            ];
+          };
+        };
+
+        tailscale.butler.services.miniflux = lib.mkIf cfg.configureTailscale {
+          https = cfg.port;
+        };
       };
     };
 }

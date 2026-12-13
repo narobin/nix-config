@@ -46,55 +46,57 @@
     hardwareAcceleration.enable = true;
   };
 
-  services.cloudflared.enable = true;
-
   kanidm.server.enable = true;
 
-  services.tailscale = {
-    enable = true;
-    # serve.enable = true;
-    butler.enable = true;
-    domainRoot = ".aegean-penny.ts.net";
-  };
+  services = {
+    cloudflared.enable = true;
 
-  services.immich = {
-    enable = true;
-    configureKanidm = true;
-    configureTailscale = true;
-  };
+    tailscale = {
+      enable = true;
+      # serve.enable = true;
+      butler.enable = true;
+      domainRoot = ".aegean-penny.ts.net";
+    };
 
-  services.forgejo = {
-    enable = true;
-    configureKanidm = true;
-    configureTailscale = true;
-  };
+    immich = {
+      enable = true;
+      configureKanidm = true;
+      configureTailscale = true;
+    };
 
-  services.vaultwarden = {
-    enable = true;
-    configureKanidm = true;
-    configureTailscale = true;
-  };
+    forgejo = {
+      enable = true;
+      configureKanidm = true;
+      configureTailscale = true;
+    };
 
-  services.blocky.enable = true;
+    vaultwarden = {
+      enable = true;
+      configureKanidm = true;
+      configureTailscale = true;
+    };
 
-  services.remote-desktop = {
-    enable = true;
-    user = "noah";
-  };
+    blocky.enable = true;
 
-  services.miniflux = {
-    enable = true;
-    configureKanidm = true;
-    configureTailscale = true;
-  };
+    remote-desktop = {
+      enable = true;
+      user = "noah";
+    };
 
-  services.smart-home = {
-    enable = true;
-    enableMQTT = true;
-    enableMetering = true;
-    waterMeterId = "1551542066";
-    energyMeterId = "43724105";
-    configureTailscale = true;
+    miniflux = {
+      enable = true;
+      configureKanidm = true;
+      configureTailscale = true;
+    };
+
+    smart-home = {
+      enable = true;
+      enableMQTT = true;
+      enableMetering = true;
+      waterMeterId = "1551542066";
+      energyMeterId = "43724105";
+      configureTailscale = true;
+    };
   };
 
   networking.hostName = "vrrr";

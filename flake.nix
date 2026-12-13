@@ -34,16 +34,17 @@
           modules = [
             home-manager.darwinModules.home-manager
             {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.extraSpecialArgs = { inherit inputs; };
-
-              home-manager.sharedModules = [
-                (_: {
-                  home.stateVersion = "26.05";
-                  programs.home-manager.enable = true;
-                })
-              ];
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                extraSpecialArgs = { inherit inputs; };
+                sharedModules = [
+                  (_: {
+                    home.stateVersion = "26.05";
+                    programs.home-manager.enable = true;
+                  })
+                ];
+              };
             }
             sops-nix.darwinModules.sops
             module

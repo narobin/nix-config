@@ -15,9 +15,11 @@
 
   services.tailscale.enable = true;
 
-  networking.hostName = "codifier.narobin.com";
-  networking.localHostName = "codifier";
-  networking.computerName = "Codifier";
+  networking = {
+    hostName = "codifier.narobin.com";
+    localHostName = "codifier";
+    computerName = "Codifier";
+  };
   nixpkgs.hostPlatform = "aarch64-darwin";
   system.stateVersion = 7;
 }

@@ -43,71 +43,73 @@
         };
       };
 
-      services.immich = {
-        group = "kanidm";
-        settings = {
-          oauth = {
-            enabled = true;
-            autoLaunch = true;
-            autoRegister = true;
-            clientId = "immich";
-            clientSecret._secret = secrets."kanidm/immich-basic-secret".path;
-            issuerUrl = "https://idm.narobin.com/oauth2/openid/immich";
-            signingAlgorithm = "ES256";
-            defaultStorageQuota = 30;
-            storageQuotaClaim = "immich_quota";
-            roleClaim = "immich_role";
-          };
-          passwordLogin = {
-            enabled = false;
-          };
-        };
-      };
-
-      services.tailscale.butler.services.capture = lib.mkIf cfg.configureTailscale {
-        https = cfg.port;
-      };
-
-      services.kanidm.provision =
-        let
-          hostname = "capture.aegean-penny.ts.net";
-        in
-        lib.mkIf cfg.configureKanidm {
-          groups = {
-            "immich_users" = {
-              members = [ "immich_admins" ];
+      services = {
+        immich = {
+          group = "kanidm";
+          settings = {
+            oauth = {
+              enabled = true;
+              autoLaunch = true;
+              autoRegister = true;
+              clientId = "immich";
+              clientSecret._secret = secrets."kanidm/immich-basic-secret".path;
+              issuerUrl = "https://idm.narobin.com/oauth2/openid/immich";
+              signingAlgorithm = "ES256";
+              defaultStorageQuota = 30;
+              storageQuotaClaim = "immich_quota";
+              roleClaim = "immich_role";
             };
-            "immich_admins" = { };
-          };
-
-          systems.oauth2."immich" = {
-            displayName = "Immich";
-            originLanding = "https://${hostname}";
-            originUrl = [
-              "https://${hostname}/auth/login"
-              "https://${hostname}/user-settings"
-              "app.immich:///oauth-callback"
-            ];
-            basicSecretFile = secrets."kanidm/immich-basic-secret".path;
-            scopeMaps."immich_users" = [
-              "openid"
-              "email"
-              "profile"
-            ];
-            claimMaps."immich_role" = {
-              joinType = "csv";
-              valuesByGroup = {
-                "immich_admins" = [ "admin" ];
-              };
-            };
-            claimMaps."immich_quota" = {
-              joinType = "csv";
-              valuesByGroup = {
-                "immich_admins" = [ "0" ];
-                "immich_users" = [ "100" ];
-              };
+            passwordLogin = {
+              enabled = false;
             };
           };
         };
+
+        tailscale.butler.services.capture = lib.mkIf cfg.configureTailscale {
+          https = cfg.port;
+        };
+
+        kanidm.provision =
+          let
+            hostname = "capture.aegean-penny.ts.net";
+          in
+          lib.mkIf cfg.configureKanidm {
+            groups = {
+              "immich_users" = {
+                members = [ "immich_admins" ];
+              };
+              "immich_admins" = { };
+            };
+
+            systems.oauth2."immich" = {
+              displayName = "Immich";
+              originLanding = "https://${hostname}";
+              originUrl = [
+                "https://${hostname}/auth/login"
+                "https://${hostname}/user-settings"
+                "app.immich:///oauth-callback"
+              ];
+              basicSecretFile = secrets."kanidm/immich-basic-secret".path;
+              scopeMaps."immich_users" = [
+                "openid"
+                "email"
+                "profile"
+              ];
+              claimMaps."immich_role" = {
+                joinType = "csv";
+                valuesByGroup = {
+                  "immich_admins" = [ "admin" ];
+                };
+              };
+              claimMaps."immich_quota" = {
+                joinType = "csv";
+                valuesByGroup = {
+                  "immich_admins" = [ "0" ];
+                  "immich_users" = [ "100" ];
+                };
+              };
+            };
+          };
+      };
     };
 }

@@ -2,9 +2,25 @@
 {
   programs.niri.enable = true;
 
-  environment.systemPackages = with pkgs; [
-    xwayland-satellite
-  ];
+  environment = {
+    systemPackages = with pkgs; [
+      xwayland-satellite
+    ];
+
+    etc."greetd/environments".text = ''
+      niri-session
+      fish
+      zsh
+    '';
+
+    sessionVariables = {
+      NIXOS_OZONE_WL = "1";
+      GDK_BACKEND = "wayland";
+      QT_QPA_PLATFORM = "wayland";
+      SDL_VIDEODRIVER = "wayland";
+      MOZ_ENABLE_WAYLAND = "1";
+    };
+  };
 
   services.greetd = {
     enable = true;
@@ -23,22 +39,9 @@
     };
   };
 
-  environment.etc."greetd/environments".text = ''
-    niri-session
-    fish
-    zsh
-  '';
-
-  systemd.services.greetd.serviceConfig.Type = "idle";
-
-  systemd.user.services.niri.enableDefaultPath = false;
-
-  environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1";
-    GDK_BACKEND = "wayland";
-    QT_QPA_PLATFORM = "wayland";
-    SDL_VIDEODRIVER = "wayland";
-    MOZ_ENABLE_WAYLAND = "1";
+  systemd = {
+    services.greetd.serviceConfig.Type = "idle";
+    user.services.niri.enableDefaultPath = false;
   };
 
 }
