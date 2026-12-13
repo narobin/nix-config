@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  cfg = config.my.profile.kybernet;
+  cfg = config.my.profiles.kybernet;
 in
 {
   imports = [
@@ -8,7 +8,7 @@ in
     ./cloudflare.nix
   ];
 
-  options.my.profile.kybernet = {
+  options.my.profiles.kybernet = {
     enable = lib.mkEnableOption "standard kybernet server profile";
 
     baseDomain = lib.mkOption {
@@ -31,6 +31,14 @@ in
       {
         assertion = cfg.baseDomain != null;
         message = "baseDomain must be set when kybernet profile is enabled";
+      }
+      {
+        assertion = config.services.kanidm.server.enable && config.services.kanidm.provision.enable;
+        message = "kanidm and kanidm provision must be enabled for matrix (continuwuity) to be enabled";
+      }
+      {
+        assertion = cfg.cloudflareTunnelId != null;
+        message = "cloudflare tunnel ID must be set when the kybernet profile is enabled";
       }
     ];
   };

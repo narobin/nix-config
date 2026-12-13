@@ -1,17 +1,10 @@
 { config, lib, ... }:
 let
-  profileCfg = config.my.profile.kybernet;
+  profileCfg = config.my.profiles.kybernet;
   serviceCfg = config.services.matrix-continuwuity.settings;
   domain = "matrix.${profileCfg.baseDomain}";
 in
 {
-  assertions = [
-    {
-      assertion = config.services.kanidm.server.enable && config.services.kanidm.provision.enable;
-      message = "kanidm and kanidm provision must be enabled for matrix (continuwuity) to be enabled";
-    }
-  ];
-
   sops.secrets = {
     "kanidm/continuwuity-basic-secret" = {
       group = "kanidm";
@@ -58,6 +51,7 @@ in
         scopeMaps."matrix_users" = [
           "openid"
           "profile"
+          "offline_access"
         ];
       };
     };

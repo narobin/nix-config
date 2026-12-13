@@ -1,16 +1,9 @@
 { config, ... }:
 let
-  profileCfg = config.my.profile.kybernet;
+  profileCfg = config.my.profiles.kybernet;
   # domain = "matrix.${profileCfg.baseDomain}";
 in
 {
-  assertions = [
-    {
-      assertion = profileCfg.cloudflareTunnelId != null;
-      message = "cloudflare tunnel ID must be set when the kybernet profile is enabled";
-    }
-  ];
-
   sops = {
     secrets = {
       "cloudflare/kybernet/account-tag" = { };
