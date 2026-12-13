@@ -9,6 +9,7 @@
     ../../profiles/server
     ../../profiles/workstation-nixos
     ../../profiles/gaming
+    ../../profiles/smart-home
 
     ../../users/noah
 
@@ -34,6 +35,12 @@
       kybernet = {
         baseDomain = "kyber.land";
         cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
+      };
+
+      smart-home.metering = {
+        enable = true;
+        waterMeterId = "1551542066";
+        energyMeterId = "43724105";
       };
     };
   };
@@ -86,15 +93,6 @@
     miniflux = {
       enable = true;
       configureKanidm = true;
-      configureTailscale = true;
-    };
-
-    smart-home = {
-      enable = true;
-      enableMQTT = true;
-      enableMetering = true;
-      waterMeterId = "1551542066";
-      energyMeterId = "43724105";
       configureTailscale = true;
     };
   };

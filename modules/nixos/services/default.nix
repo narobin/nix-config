@@ -10,6 +10,5 @@
     ./remote-desktop.nix
     ./blocky.nix
     ./miniflux.nix
-    ./smart-home
   ];
 }

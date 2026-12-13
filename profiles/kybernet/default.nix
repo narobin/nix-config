@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.my.profiles.kybernet;
 in
@@ -36,6 +41,10 @@ in
     {
       assertion = cfg.cloudflareTunnelId != null;
       message = "cloudflare tunnel ID must be set when the kybernet profile is enabled";
+    }
+    {
+      assertion = pkgs.stdenv.hostPlatform.isLinux;
+      message = "the kybernet profile can only be used by Linux machines";
     }
   ];
 }
