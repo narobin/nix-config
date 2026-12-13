@@ -1,14 +1,17 @@
 { ... }:
 {
   imports = [
-    ../../modules/darwin
-    ../../modules/shared
-    ../../home/noah
+    ../../profiles/core-darwin
+    ../../profiles/workstation-darwin
+
+    ../../hardware/darwin
+
+    ../../users/noah
   ];
 
   system.primaryUser = "noah";
 
-  mySystem.enableGui = true;
+  my.profiles.core.enableGui = true;
 
   services.tailscale.enable = true;
 

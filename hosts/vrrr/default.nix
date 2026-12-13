@@ -1,19 +1,44 @@
 { ... }:
 {
   imports = [
+    ../../hardware/server
+    ../../hardware/gpu
+
+    ../../profiles/core-nixos
+    ../../profiles/kybernet
+    ../../profiles/server
+    ../../profiles/workstation-nixos
+    ../../profiles/gaming
+
+    ../../users/noah
+
+    # Legacy
     ../../modules/nixos
-    ../../modules/shared
-    ../../home/noah
     ./hardware.nix
     ./system.nix
-    ../../roles/kybernet
   ];
 
-  mySystem = {
-    enableGui = true;
-    enableWireless = false;
-    renderDevice = "/dev/dri/by-path/pci-0000:01:00.0-render";
+  my = {
+    hardware.gpu.nvidia = {
+      enable = true;
+      legacy = true;
+    };
+
+    profiles = {
+      core = {
+        enableGui = true;
+        enableWireless = false;
+        renderDevice = "/dev/dri/by-path/pci-0000:01:00.0-render";
+      };
+
+      kybernet = {
+        baseDomain = "kyber.land";
+        cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
+      };
+    };
   };
+
+  # Legacy
 
   jellyfin = {
     enable = true;
@@ -70,11 +95,6 @@
     waterMeterId = "1551542066";
     energyMeterId = "43724105";
     configureTailscale = true;
-  };
-
-  my.roles.kybernet = {
-    baseDomain = "kyber.land";
-    cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
   };
 
   networking.hostName = "vrrr";

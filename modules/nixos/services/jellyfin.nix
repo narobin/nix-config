@@ -24,8 +24,8 @@
     lib.mkIf config.jellyfin.enable {
       assertions = [
         {
-          assertion = cfg.hardwareAcceleration.enable -> config.mySystem.renderDevice != null;
-          message = "mySystem.renderDevice must be set when hardware acceleration is true";
+          assertion = cfg.hardwareAcceleration.enable -> config.my.profiles.core.renderDevice != null;
+          message = "my.profiles.core.renderDevice must be set when hardware acceleration is true";
         }
         {
           assertion =
@@ -48,7 +48,7 @@
         hardwareAcceleration = {
           enable = cfg.hardwareAcceleration.enable;
           type = "nvenc";
-          device = config.mySystem.renderDevice;
+          device = config.my.profiles.core.renderDevice;
         };
       };
 

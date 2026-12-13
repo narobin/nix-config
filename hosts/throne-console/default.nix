@@ -2,8 +2,7 @@
 {
   imports = [
     ../../modules/darwin
-    ../../modules/shared
-    ../../home/cabine
+    ../../users/cabine
   ];
 
   system.primaryUser = "cabine";
