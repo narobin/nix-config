@@ -67,6 +67,7 @@
       ];
     };
 
+    # TODO: mount this at /srv instead
     "/data" = {
       device = "/dev/disk/by-uuid/3b251af7-3996-4d12-8b6e-22cdf684d555";
       fsType = "btrfs";

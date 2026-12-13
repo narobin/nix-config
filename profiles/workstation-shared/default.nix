@@ -3,6 +3,7 @@ _: {
     ../core-shared
 
     ./1password.nix
+    ./networking.nix
     ./packages.nix
   ];
 

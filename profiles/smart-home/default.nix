@@ -32,7 +32,7 @@
       message = "the smart-home profile can only be used by Linux machines";
     }
     {
-      assertion = config.services.tailscale.enable && config.services.tailscale.butler.enable;
+      assertion = config.services.tailscale.enable && config.my.services.tailscale-butler.enable;
       message = "the smart-home profiles requires tailscale to be enabled";
     }
   ];

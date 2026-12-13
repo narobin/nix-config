@@ -18,7 +18,7 @@
   config.assertions = [
     {
       assertion = pkgs.stdenv.hostPlatform.isLinux;
-      message = "the core-nixos role can only be used by Linux machines";
+      message = "the core-nixos profile can only be used by Linux machines";
     }
   ];
 }

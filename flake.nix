@@ -71,6 +71,7 @@
               };
             }
             sops-nix.nixosModules.sops
+            ./modules/nixos
             module
           ];
         };

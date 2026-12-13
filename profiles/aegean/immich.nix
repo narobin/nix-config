@@ -1,0 +1,78 @@
+{ config, ... }:
+let
+  cfg = config.my.profiles.aegean;
+  secrets = config.sops.secrets;
+  hostname = "capture.${cfg.baseDomain}";
+in
+{
+  sops.secrets = {
+    "kanidm/immich-basic-secret" = {
+      group = "kanidm";
+      mode = "0440";
+    };
+  };
+
+  my.services.tailscale-butler.services.capture.https = cfg.port;
+
+  services = {
+    immich = {
+      enable = true;
+      group = "kanidm";
+      settings = {
+        oauth = {
+          enabled = true;
+          autoLaunch = true;
+          autoRegister = true;
+          clientId = "immich";
+          clientSecret._secret = secrets."kanidm/immich-basic-secret".path;
+          issuerUrl = "https://${cfg.idmDomain}/oauth2/openid/immich";
+          signingAlgorithm = "ES256";
+          defaultStorageQuota = 30;
+          storageQuotaClaim = "immich_quota";
+          roleClaim = "immich_role";
+        };
+        passwordLogin = {
+          enabled = false;
+        };
+      };
+    };
+
+    kanidm.provision = {
+      groups = {
+        "immich_users" = {
+          members = [ "immich_admins" ];
+        };
+        "immich_admins" = { };
+      };
+
+      systems.oauth2."immich" = {
+        displayName = "Immich";
+        originLanding = "https://${hostname}";
+        originUrl = [
+          "https://${hostname}/auth/login"
+          "https://${hostname}/user-settings"
+          "app.immich:///oauth-callback"
+        ];
+        basicSecretFile = secrets."kanidm/immich-basic-secret".path;
+        scopeMaps."immich_users" = [
+          "openid"
+          "email"
+          "profile"
+        ];
+        claimMaps."immich_role" = {
+          joinType = "csv";
+          valuesByGroup = {
+            "immich_admins" = [ "admin" ];
+          };
+        };
+        claimMaps."immich_quota" = {
+          joinType = "csv";
+          valuesByGroup = {
+            "immich_admins" = [ "0" ];
+            "immich_users" = [ "100" ];
+          };
+        };
+      };
+    };
+  };
+}

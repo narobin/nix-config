@@ -31,7 +31,7 @@ _: {
     };
   };
 
-  services.tailscale.butler.services.hass = {
+  my.services.tailscale-butler.services.hass = {
     https = 8123;
   };
 }

@@ -1,4 +1,8 @@
-_: {
+{ lib, config, ... }:
+let
+  cfg = config.my.profiles.workstation;
+in
+{
   imports = [
     ../workstation-shared
     ../core-nixos
@@ -7,9 +11,23 @@ _: {
     ./bluetooth.nix
     ./desktop.nix
     ./printing.nix
+    ./remote-desktop.nix
   ];
 
-  options.my.profiles.workstation = { };
+  options.my.profiles.workstation = {
+    remote-desktop = {
+      enable = lib.mkEnableOption "remote desktop host";
+      user = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+      };
+    };
+  };
 
-  config.assertions = [ ];
+  config.assertions = [
+    {
+      assertion = cfg.remote-desktop.enable -> cfg.remote-desktop.user != null;
+      message = "services.remote-desktop.user must be set when remote-desktop is enabled";
+    }
+  ];
 }

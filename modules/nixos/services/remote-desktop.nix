@@ -5,7 +5,7 @@
   ...
 }:
 {
-  options.services.remote-desktop = {
+  options.my.services.remote-desktop = {
     enable = lib.mkEnableOption "remote-desktop";
     user = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
@@ -15,7 +15,7 @@
 
   config =
     let
-      cfg = config.services.remote-desktop;
+      cfg = config.my.services.remote-desktop;
 
       sunshinePkg = pkgs.sunshine.override {
         cudaSupport = true;
