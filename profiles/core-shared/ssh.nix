@@ -12,4 +12,11 @@ _: {
       ControlPath ~/.ssh/cm-%C
       ControlPersist 10m
   '';
+
+  services.openssh.hostKeys = [
+    {
+      type = "ed25519";
+      path = "/etc/ssh/ssh_host_ed25519_key";
+    }
+  ];
 }

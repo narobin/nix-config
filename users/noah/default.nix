@@ -46,6 +46,7 @@ in
       ./neovim.nix
       ./niri.nix
       ./matrix.nix
+      ./syncthing.nix
     ];
   };
 }

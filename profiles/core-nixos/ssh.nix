@@ -3,13 +3,6 @@ _: {
     enable = true;
     openFirewall = true;
     ports = [ 2222 ];
-    hostKeys = [
-      {
-        type = "ed25519";
-        path = "etc/ssh/ssh_host_ed25519_key";
-        rounds = 100;
-      }
-    ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;

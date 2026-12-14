@@ -51,10 +51,12 @@ in
       // lib.optionalAttrs isLinux {
         rebuild = "sudo nixos-rebuild switch --flake .#";
         rrebuild = "sudo nixos-rebuild switch --flake github:narobin/nix-config# --refresh";
+        copy = "wl-copy";
       }
       // lib.optionalAttrs isDarwin {
         rebuild = "sudo darwin-rebuild switch --flake .#";
         rrebuild = "sudo darwin-rebuild switch --flake github:narobin/nix-config# --refresh";
+        copy = "pbcopy";
       };
 
       shellAliases = {
