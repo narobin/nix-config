@@ -13,6 +13,7 @@ in
       devices = {
         "codifier".id = "DLZHM6Z-EMWTNOC-JRLWXLI-BWCIXMI-4DUWX5R-LGTOAIB-UXSXNSS-U6DXCQA";
         "vrrr".id = "FTB6SPN-TBSPVV5-ZALDWMR-QP52SJE-SJJNW5D-4TI7LBT-4POVVH2-OV237QA";
+        "noahs-iphone".id = "MBEJNTC-T54UBTA-E5HA4TD-RVNVVZJ-WU4T5YN-NOLX52Z-U4BLBL3-457AHAH";
       };
       folders = {
         "shared" = {
@@ -20,6 +21,7 @@ in
           devices = [
             "codifier"
             "vrrr"
+            "noahs-iphone"
           ];
         };
       };

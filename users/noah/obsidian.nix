@@ -13,6 +13,7 @@
     devices = [
       "codifier"
       "vrrr"
+      "noahs-iphone"
     ];
   };
 }
