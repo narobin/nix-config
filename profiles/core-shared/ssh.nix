@@ -2,6 +2,7 @@
   lib,
   pkgs,
   options,
+  config,
   ...
 }:
 let
@@ -84,8 +85,8 @@ in
       ];
     }
     // lib.optionalAttrs isLinux {
+      openFirewall = false;
       settings = {
-        openFirewall = true;
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
@@ -139,5 +140,8 @@ in
         maxtime = "1w";
       };
     };
+  }
+  // lib.optionalAttrs (options ? networking.firewall) {
+    networking.firewall.interfaces.tailscale0.allowedTCPPorts = config.services.openssh.ports;
   };
 }

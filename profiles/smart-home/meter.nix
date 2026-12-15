@@ -59,7 +59,5 @@ lib.mkIf cfg.enable {
     ];
   };
 
-  networking.firewall.extraInputRules = ''
-    iifname "podman0" tcp dport 1883 accept
-  '';
+  networking.firewall.interfaces."podman0".allowedTCPPorts = [ 1883 ];
 }

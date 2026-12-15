@@ -1,6 +1,7 @@
 { lib, ... }: {
   imports = [
     ./fonts.nix
+    ./networking.nix
     ./packages.nix
     ./shell.nix
     ./sops.nix

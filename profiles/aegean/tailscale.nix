@@ -1,4 +1,7 @@
 { config, ... }:
+let
+  cfg = config.services.tailscale;
+in
 {
   sops.secrets = {
     "vrrr/tailscale-key" = {
@@ -10,9 +13,8 @@
     };
   };
 
-  networking.firewall = {
-    trustedInterfaces = [ config.services.tailscale.interfaceName ];
-    allowedUDPPorts = [ config.services.tailscale.port ];
+  networking.firewall.interfaces.${cfg.interfaceName} = {
+    allowedUDPPorts = [ cfg.port ];
   };
 
   systemd.services.tailscaled.serviceConfig.Environment = [
@@ -44,7 +46,6 @@
           ];
         };
       };
-
     };
   };
 
