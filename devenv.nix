@@ -39,8 +39,7 @@ in
     hooks = {
       nixfmt = {
         enable = true;
-        # TODO: waiting for prek update
-        # raw.stage_fixed = true;
+        raw.stage_fixed = true;
       };
       statix = {
         enable = true;
