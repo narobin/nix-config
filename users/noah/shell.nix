@@ -21,7 +21,8 @@ in
     direnv = {
       enable = true;
       nix-direnv.enable = true;
-      enableFishIntegration = false;
+      enableZshIntegration = true;
+      enableFishIntegration = true;
     };
 
     devenv = {

@@ -45,7 +45,7 @@
         light = "Gruvbox Light";
         dark = "Gruvbox Dark";
       };
-      load_direnv = "direct";
+      load_direnv = "shell_hook";
       languages = {
         Nix = {
           tab_size = 2;
