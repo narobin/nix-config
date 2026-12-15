@@ -42,7 +42,7 @@ in
               --port ''${PORT} \
               --model ${modelDir}/Qwen3.5-4B-Q4_K_M.gguf \
               --jinja \
-              -c 12288
+              -c 16384
           '';
         };
       };
