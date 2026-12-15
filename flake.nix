@@ -47,6 +47,7 @@
               };
             }
             sops-nix.darwinModules.sops
+            ./hardware/darwin
             ./modules/shared
             ./modules/darwin
             ./users
@@ -74,6 +75,9 @@
               };
             }
             sops-nix.nixosModules.sops
+            ./hardware/cpu
+            ./hardware/gpu
+            ./hardware/nixos
             ./modules/shared
             ./modules/nixos
             ./users
@@ -84,12 +88,12 @@
     {
       nixosConfigurations = {
         # servitor = mkHost ./hosts/servitor;
-        vrrr = mkHost ./hosts/vrrr;
+        vrrr = mkHost ./hosts/vrrr.nix;
       };
 
       darwinConfigurations = {
-        throne-console = mkDarwinHost ./hosts/throne-console;
-        codifier = mkDarwinHost ./hosts/codifier;
+        throne-console = mkDarwinHost ./hosts/throne-console.nix;
+        codifier = mkDarwinHost ./hosts/codifier.nix;
       };
     };
 }

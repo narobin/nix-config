@@ -1,9 +1,9 @@
 { ... }:
 {
   imports = [
-    ../../modules/nixos
-    ../../users/noah
-    ../../users/cabine
+    ../modules/nixos
+    ../users/noah
+    ../users/cabine
   ];
 
   my.profiles.core.enableGui = false;

@@ -1,11 +1,7 @@
 { lib, ... }:
 {
   imports = [
-    ../../profiles/workstation-darwin
-
-    ../../hardware/darwin
-
-    # ../../users/noah
+    ../profiles/workstation-darwin
   ];
 
   system.primaryUser = "noah";

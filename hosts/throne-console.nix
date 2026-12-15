@@ -1,8 +1,8 @@
 { ... }:
 {
   imports = [
-    ../../modules/darwin
-    ../../users/cabine
+    ../modules/darwin
+    ../users/cabine
   ];
 
   system.primaryUser = "cabine";
