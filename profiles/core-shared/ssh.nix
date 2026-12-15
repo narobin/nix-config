@@ -1,22 +1,143 @@
-_: {
-  programs.ssh.extraConfig = ''
-    Host *.aegean-penny.ts.net
-      ForwardAgent yes
-      Port 2222
-
-    Host *
-      CanonicalizeHostname yes
-      CanonicalDomains aegean-penny.ts.net
-      CanonicalizeMaxDots 0
-      ControlMaster auto
-      ControlPath ~/.ssh/cm-%C
-      ControlPersist 10m
-  '';
-
-  services.openssh.hostKeys = [
-    {
-      type = "ed25519";
-      path = "/etc/ssh/ssh_host_ed25519_key";
-    }
+{
+  lib,
+  pkgs,
+  options,
+  ...
+}:
+let
+  allowedKexAlgorithms = [
+    "mlkem768x25519-sha256"
+    "sntrup761x25519-sha512"
+    "sntrup761x25519-sha512@openssh.com"
+    "curve25519-sha256"
+    "curve25519-sha256@libssh.org"
   ];
+  allowedHostKeyAlgorithms = [
+    "ssh-ed25519"
+    "ssh-ed25519-cert-v01@openssh.com"
+  ];
+  allowedPublicKeyAlgorithms = [
+    "ssh-ed25519"
+    "ssh-ed25519-cert-v01@openssh.com"
+    "sk-ssh-ed25519@openssh.com"
+    "sk-ssh-ed25519-cert-v01@openssh.com"
+  ];
+  allowedCASignatureAlgorithms = [
+    "ssh-ed25519"
+    "sk-ssh-ed25519@openssh.com"
+  ];
+  allowedCiphers = [
+    "chacha20-poly1305@openssh.com"
+    "aes256-gcm@openssh.com"
+    "aes256-ctr"
+    "aes128-gcm@openssh.com"
+    "aes128-ctr"
+  ];
+  allowedMACS = [
+    "hmac-sha2-512-etm@openssh.com"
+    "hmac-sha2-256-etm@openssh.com"
+    "umac-128-etm@openssh.com"
+  ];
+  allowedUsers = [
+    "noah"
+  ];
+  inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
+  joinStr = list: lib.strings.concatStringsSep "," list;
+in
+{
+  config = {
+    programs.ssh.extraConfig = ''
+      Host *
+        ServerAliveInterval 60
+        ServerAliveCountMax 3
+        TCPKeepAlive yes
+        HashKnownHosts yes
+        UpdateHostKeys yes
+        StrictHostKeyChecking accept-new
+        KexAlgorithms ${joinStr allowedKexAlgorithms}
+        HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
+        PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+        HostbasedAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+        CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
+        Ciphers ${joinStr allowedCiphers}
+        MACs ${joinStr allowedMACS}
+
+      Host *.aegean-penny.ts.net
+        ForwardAgent yes
+
+      Host *
+        CanonicalizeHostname yes
+        CanonicalDomains aegean-penny.ts.net
+        CanonicalizeMaxDots 0
+        ControlMaster auto
+        ControlPath ~/.ssh/cm-%C
+        ControlPersist 10m
+    '';
+
+    services.openssh = {
+      enable = true;
+      hostKeys = [
+        {
+          type = "ed25519";
+          path = "/etc/ssh/ssh_host_ed25519_key";
+        }
+      ];
+    }
+    // lib.optionalAttrs isLinux {
+      settings = {
+        openFirewall = true;
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        PermitRootLogin = "no";
+        AllowUsers = allowedUsers;
+        MaxAuthTries = 3;
+        X11Forwarding = false;
+        UseDns = false;
+        StreamLocalBindUnlink = true;
+        LoginGraceTime = 30;
+        AllowTcpForwarding = "no";
+        PermitTunnel = "no";
+        GatewayPorts = "no";
+        ClientAliveInterval = 300;
+        ClientAliveCountMax = 2;
+        LogLevel = "VERBOSE";
+      };
+    }
+    // lib.optionalAttrs isDarwin {
+      extraConfig = ''
+        PasswordAuthentication no
+        KbdInteractiveAuthentication no
+        PermitRootLogin no
+        AllowUsers ${joinStr allowedUsers}
+        MaxAuthTries 3
+        X11Forwarding no
+        UseDNS no
+        StreamLocalBindUnlink yes
+        LoginGraceTime 30
+        AllowTcpForwarding no
+        PermitTunnel no
+        GatewayPorts no
+        ClientAliveInterval 300
+        ClientAliveCountMax 2
+        LogLevel VERBOSE
+        KexAlgorithms ${joinStr allowedKexAlgorithms}
+        HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
+        PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+        CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
+        Ciphers ${joinStr allowedCiphers}
+        MACs ${joinStr allowedMACS}
+      '';
+    };
+  }
+  // lib.optionalAttrs (options ? services.fail2ban) {
+    services.fail2ban = {
+      enable = true;
+      maxretry = 5;
+      bantime = "1h";
+      bantime-increment = {
+        enable = true;
+        maxtime = "1w";
+      };
+    };
+  };
 }

@@ -9,7 +9,6 @@
     ./packages.nix
     ./security.nix
     ./sops.nix
-    ./ssh.nix
     ./system.nix
   ];
 
