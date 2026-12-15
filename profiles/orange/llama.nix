@@ -40,7 +40,7 @@ in
           cmd = ''
             ${llamaServer} \
               --port ''${PORT} \
-              --model ${modelDir}/Phi-4-mini-instruct-Q4_K_M.gguf \
+              --model ${modelDir}/Qwen3.5-4B-Q4_K_M.gguf \
               --jinja \
               -c 12288
           '';
