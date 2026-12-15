@@ -7,6 +7,7 @@
 
     ../profiles/core-nixos
     ../profiles/kybernet
+    ../profiles/orange
     ../profiles/server
     ../profiles/workstation-nixos
     ../profiles/gaming

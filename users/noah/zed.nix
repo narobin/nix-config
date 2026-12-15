@@ -1,4 +1,7 @@
 { osConfig, ... }:
+let
+  orangeDomain = "orange.aegean-penny.ts.net";
+in
 {
   programs.zed-editor = {
     enable = osConfig.my.profiles.core.enableGui;
@@ -11,7 +14,7 @@
       "astro"
     ];
 
-    mutableUserSettings = false;
+    mutableUserSettings = true;
     mutableUserKeymaps = false;
 
     userSettings = {
@@ -32,7 +35,7 @@
           nickname = "vrrr";
         }
       ];
-      disable_ai = true;
+      # disable_ai = true;
       base_keymap = "VSCode";
       vim_mode = true;
       telemetry = {
@@ -60,6 +63,104 @@
                 "--quiet"
                 "--"
               ];
+            };
+          };
+        };
+      };
+      edit_predictions = {
+        provider = "open_ai_compatible_api";
+        mode = "subtle";
+        open_ai_compatible_api = {
+          api_url = "https://${orangeDomain}/v1/completions";
+          model = "next-edit";
+          prompt_format = "sweep";
+          max_output_tokens = 256;
+          prediction_debounce = 350;
+        };
+      };
+      language_models = {
+        openai_compatible = {
+          llama-swap = {
+            api_url = "https://${orangeDomain}/v1";
+            available_models = [
+              {
+                name = "code-light";
+                display_name = "Code Light";
+                max_tokens = 12288;
+                max_output_tokens = 2048;
+                capabilities = {
+                  tools = true;
+                  images = false;
+                  parallel_tool_calls = false;
+                  prompt_cache_key = false;
+                  chat_completions = true;
+                  interleaved_reasoning = false;
+                  max_tokens_parameter = true;
+                };
+              }
+            ];
+          };
+        };
+      };
+      context_servers = {
+        kagi = {
+          url = "https://mcp.kagi.com/mcp";
+        };
+      };
+      agent = {
+        default_model = {
+          provider = "llama-swap";
+          model = "code-light";
+        };
+        default_profile = "plan";
+        auto_compact = {
+          enabled = true;
+          threshold = "80%";
+        };
+        profiles = {
+          plan = {
+            name = "Plan";
+            tool_permissions = {
+              default = "confirm";
+              tools = {
+                read_file = {
+                  default = "allow";
+                };
+                list_directory = {
+                  default = "allow";
+                };
+                find_path = {
+                  default = "allow";
+                };
+                grep = {
+                  default = "allow";
+                };
+                diagnostics = {
+                  default = "allow";
+                };
+                "mcp:kagi:kagi_search" = {
+                  default = "allow";
+                };
+                "mcp:kagi:kagi_summarize" = {
+                  default = "allow";
+                };
+              };
+            };
+            tools = {
+              read_file = true;
+              list_directory = true;
+              find_path = true;
+              grep = true;
+              diagnostics = true;
+              fetch = true;
+              spawn_agent = true;
+              edit_file = false;
+              write_file = false;
+              delete_path = false;
+              move_path = false;
+              create_directory = false;
+              copy_path = false;
+              terminal = false;
             };
           };
         };
