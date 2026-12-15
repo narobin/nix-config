@@ -46,102 +46,113 @@ let
   joinStr = list: lib.strings.concatStringsSep "," list;
 in
 {
-  config = {
-    programs.ssh.extraConfig = ''
-      Host *
-        ServerAliveInterval 60
-        ServerAliveCountMax 3
-        TCPKeepAlive yes
-        HashKnownHosts yes
-        UpdateHostKeys yes
-        StrictHostKeyChecking accept-new
-        KexAlgorithms ${joinStr allowedKexAlgorithms}
-        HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
-        PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
-        HostbasedAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
-        CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
-        Ciphers ${joinStr allowedCiphers}
-        MACs ${joinStr allowedMACS}
+  config = lib.mkMerge [
+    {
+      programs.ssh.extraConfig = ''
+        Host *
+          ServerAliveInterval 60
+          ServerAliveCountMax 3
+          TCPKeepAlive yes
+          HashKnownHosts yes
+          UpdateHostKeys yes
+          StrictHostKeyChecking accept-new
+          KexAlgorithms ${joinStr allowedKexAlgorithms}
+          HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
+          PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+          HostbasedAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+          CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
+          Ciphers ${joinStr allowedCiphers}
+          MACs ${joinStr allowedMACS}
 
-      Host *.aegean-penny.ts.net
-        ForwardAgent yes
+        Host *.aegean-penny.ts.net
+          ForwardAgent yes
 
-      Host *
-        CanonicalizeHostname yes
-        CanonicalDomains aegean-penny.ts.net
-        CanonicalizeMaxDots 0
-        ControlMaster auto
-        ControlPath ~/.ssh/cm-%C
-        ControlPersist 10m
-    '';
-
-    services.openssh = {
-      enable = true;
-      hostKeys = [
-        {
-          type = "ed25519";
-          path = "/etc/ssh/ssh_host_ed25519_key";
-        }
-      ];
-    }
-    // lib.optionalAttrs isLinux {
-      openFirewall = false;
-      settings = {
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
-        PermitRootLogin = "no";
-        AllowUsers = allowedUsers;
-        MaxAuthTries = 3;
-        X11Forwarding = false;
-        UseDns = false;
-        StreamLocalBindUnlink = true;
-        LoginGraceTime = 30;
-        AllowTcpForwarding = "no";
-        PermitTunnel = "no";
-        GatewayPorts = "no";
-        ClientAliveInterval = 300;
-        ClientAliveCountMax = 2;
-        LogLevel = "VERBOSE";
-      };
-    }
-    // lib.optionalAttrs isDarwin {
-      extraConfig = ''
-        PasswordAuthentication no
-        KbdInteractiveAuthentication no
-        PermitRootLogin no
-        AllowUsers ${joinStr allowedUsers}
-        MaxAuthTries 3
-        X11Forwarding no
-        UseDNS no
-        StreamLocalBindUnlink yes
-        LoginGraceTime 30
-        AllowTcpForwarding no
-        PermitTunnel no
-        GatewayPorts no
-        ClientAliveInterval 300
-        ClientAliveCountMax 2
-        LogLevel VERBOSE
-        KexAlgorithms ${joinStr allowedKexAlgorithms}
-        HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
-        PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
-        CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
-        Ciphers ${joinStr allowedCiphers}
-        MACs ${joinStr allowedMACS}
+        Host *
+          CanonicalizeHostname yes
+          CanonicalDomains aegean-penny.ts.net
+          CanonicalizeMaxDots 0
+          ControlMaster auto
+          ControlPath ~/.ssh/cm-%C
+          ControlPersist 10m
       '';
-    };
-  }
-  // lib.optionalAttrs (options ? services.fail2ban) {
-    services.fail2ban = {
-      enable = true;
-      maxretry = 5;
-      bantime = "1h";
-      bantime-increment = {
+
+      services.openssh = {
         enable = true;
-        maxtime = "1w";
+        hostKeys = [
+          {
+            type = "ed25519";
+            path = "/etc/ssh/ssh_host_ed25519_key";
+          }
+        ];
+      }
+      // lib.optionalAttrs isLinux {
+        openFirewall = false;
+        settings = {
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+          PermitRootLogin = "no";
+          AllowUsers = allowedUsers;
+          MaxAuthTries = 3;
+          X11Forwarding = false;
+          UseDns = false;
+          StreamLocalBindUnlink = true;
+          LoginGraceTime = 30;
+          AllowTcpForwarding = "no";
+          PermitTunnel = "no";
+          GatewayPorts = "no";
+          ClientAliveInterval = 300;
+          ClientAliveCountMax = 2;
+          LogLevel = "VERBOSE";
+          KexAlgorithms = allowedKexAlgorithms;
+          Ciphers = allowedCiphers;
+          Macs = allowedMACS;
+
+          HostKeyAlgorithms = joinStr allowedHostKeyAlgorithms;
+          PubkeyAcceptedAlgorithms = joinStr allowedPublicKeyAlgorithms;
+          CASignatureAlgorithms = joinStr allowedCASignatureAlgorithms;
+        };
+      }
+      // lib.optionalAttrs isDarwin {
+        extraConfig = ''
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+          AllowUsers ${lib.concatStringsSep " " allowedUsers}
+          MaxAuthTries 3
+          X11Forwarding no
+          UseDNS no
+          StreamLocalBindUnlink yes
+          LoginGraceTime 30
+          AllowTcpForwarding no
+          PermitTunnel no
+          GatewayPorts no
+          ClientAliveInterval 300
+          ClientAliveCountMax 2
+          LogLevel VERBOSE
+          KexAlgorithms ${joinStr allowedKexAlgorithms}
+          HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
+          PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
+          CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
+          Ciphers ${joinStr allowedCiphers}
+          MACs ${joinStr allowedMACS}
+        '';
       };
-    };
-  }
-  // lib.optionalAttrs (options ? networking.firewall) {
-    networking.firewall.interfaces.tailscale0.allowedTCPPorts = config.services.openssh.ports;
-  };
+    }
+
+    (lib.optionalAttrs (options ? services.fail2ban) {
+      services.fail2ban = {
+        enable = true;
+        maxretry = 5;
+        bantime = "1h";
+        bantime-increment = {
+          enable = true;
+          maxtime = "1w";
+        };
+      };
+    })
+
+    (lib.optionalAttrs (options ? networking.firewall) {
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = config.services.openssh.ports;
+    })
+  ];
 }
