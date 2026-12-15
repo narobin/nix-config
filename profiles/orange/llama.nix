@@ -5,8 +5,14 @@
   ...
 }:
 let
+  llamaCppOptimized = pkgs.llama-cpp-vulkan.overrideAttrs (old: {
+    cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+      "-DGGML_VULKAN_CHECK_RESULTS=OFF"
+      "-DGGML_LTO=ON"
+    ];
+  });
   swapCfg = config.services.llama-swap;
-  llamaServer = lib.getExe' pkgs.llama-cpp "llama-server";
+  llamaServer = lib.getExe' llamaCppOptimized "llama-server";
   modelDir = "/var/lib/llama-swap/models";
 in
 {
@@ -17,6 +23,29 @@ in
 
   my.services.tailscale-butler.services.orange = {
     https = swapCfg.port;
+  };
+
+  systemd.services.llama-swap = {
+    serviceConfig = {
+      # Persistent disk cache for compiled NVIDIA Vulkan shaders
+      CacheDirectory = "llama-swap";
+      SupplementaryGroups = [
+        "video"
+        "render"
+      ];
+    };
+    environment = {
+      LD_LIBRARY_PATH = "/run/opengl-driver/lib:/run/opengl-driver-32/lib";
+      XDG_DATA_DIRS = "/run/opengl-driver/share";
+      # Ensure llama-server finds NVIDIA's Vulkan ICD and skips software renderers
+      VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+
+      # Persist compiled Vulkan pipelines across llama-swap restarts
+      XDG_CACHE_HOME = "/var/cache/llama-swap";
+      __GL_SHADER_DISK_CACHE = "1";
+      __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+      __GL_SHADER_DISK_CACHE_PATH = "/var/cache/llama-swap/nv-shader-cache";
+    };
   };
 
   services.llama-swap = {
@@ -32,7 +61,17 @@ in
           cmd = ''
             ${llamaServer} \
               --port ''${PORT} \
-              --model ${modelDir}/sweep-next-edit-1.5b.q8_0.v2.gguf
+              --model ${modelDir}/sweep-next-edit-1.5b.q8_0.v2.gguf \
+              --device Vulkan0 \
+              --n-gpu-layers 99 \
+              --parallel 1 \
+              --ctx-size 8192 \
+              --batch-size 2048 \
+              --ubatch-size 512 \
+              --cache-reuse 256 \
+              --slot-prompt-similarity 0.1 \
+              --threads 4 \
+              --no-webui
           '';
         };
         code-light = {
