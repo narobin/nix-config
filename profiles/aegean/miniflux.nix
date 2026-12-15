@@ -36,7 +36,7 @@ in
         OAUTH2_PROVIDER = "oidc";
         OAUTH2_CLIENT_ID = "miniflux";
         OAUTH2_REDIRECT_URL = "https://${hostname}/oauth2/oidc/callback";
-        OAUTH2_OIDC_DISCOVERY_ENDPOINT = "${cfg.idmDomain}/oauth2/openid/miniflux";
+        OAUTH2_OIDC_DISCOVERY_ENDPOINT = "https://${cfg.idmDomain}/oauth2/openid/miniflux";
         OAUTH2_USER_CREATION = 1;
       };
 
