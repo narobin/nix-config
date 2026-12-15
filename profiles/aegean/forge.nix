@@ -25,8 +25,7 @@ in
   services = {
     forgejo = {
       enable = true;
-      # TODO: change to /srv/forgejo
-      stateDir = "/data/forgejo";
+      stateDir = "/srv/forgejo";
       lfs.enable = true;
       settings = {
         server = {
