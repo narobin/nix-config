@@ -30,10 +30,6 @@ in
         owner = "kanidm";
         group = "kanidm";
       };
-      "kanidm/tailscale-basic-secret" = {
-        owner = "kanidm";
-        group = "kanidm";
-      };
     };
 
     templates."kanidm-tunnel.json" = {
@@ -82,7 +78,6 @@ in
         idmAdminPasswordFile = config.sops.secrets."kanidm/idm-admin-password".path;
 
         groups = {
-          "tailnet_users" = { };
           "idm_people_on_boarding" = { };
         };
 
@@ -90,20 +85,6 @@ in
           displayName = inst.name;
           inherit (inst.idm) mailAddresses groups;
         }) config.my.users.users;
-
-        systems.oauth2 = {
-          "tailscale" = {
-            displayName = "Tailscale";
-            originUrl = "https://login.tailscale.com/a/oauth_response";
-            originLanding = "https://login.tailscale.com/";
-            basicSecretFile = config.sops.secrets."kanidm/tailscale-basic-secret".path;
-            scopeMaps."tailnet_users" = [
-              "openid"
-              "email"
-              "profile"
-            ];
-          };
-        };
       };
     };
   };
