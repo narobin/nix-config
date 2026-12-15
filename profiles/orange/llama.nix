@@ -11,7 +11,8 @@ let
 in
 {
   systemd.tmpfiles.rules = [
-    "d ${modelDir} 0755 root root -"
+    "d /var/lib/llama-swap/models 0755 root root -"
+    "Z /var/lib/llama-swap/models ~0755 root root -"
   ];
 
   my.services.tailscale-butler.services.orange = {
