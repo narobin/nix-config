@@ -1,6 +1,7 @@
 { config, ... }:
 {
-  sops.secrets."noah/password" = {
+  sops.secrets."noah/hashed_password" = {
+    sopsFile = ./secrets.yaml;
     neededForUsers = true;
   };
 
@@ -9,7 +10,7 @@
     extraGroups = [ "networkmanager" ];
     name = "Noah Robinson";
     uid = 1000;
-    hashedPasswordFile = config.sops.secrets."noah/password".path;
+    hashedPasswordFile = config.sops.secrets."noah/hashed_password".path;
     sshKeyFiles = [
       ./resources/remote-access.pub
     ];

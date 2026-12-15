@@ -14,3 +14,10 @@ creation_rules:
       - age:
           - *codifier_host
           - *vrrr_host
+          - *codifier_noah
+  - path_regex: ^users/[^/]+/secrets\.yaml$
+    key_groups:
+      - age:
+          - *codifier_host
+          - *vrrr_host
+          - *codifier_noah
