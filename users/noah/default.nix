@@ -1,40 +1,19 @@
+{ config, ... }:
 {
-  pkgs,
-  config,
-  lib,
-  ...
-}:
-
-let
-  username = "noah";
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  homeDir = if isDarwin then /Users/${username} else "/home/${username}";
-in
-{
-  users.users.${username} = {
-    home = homeDir;
-    shell = pkgs.zsh;
-  }
-  // lib.optionalAttrs (!isDarwin) {
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-    ];
-    isNormalUser = true;
-    uid = 1000;
-    openssh.authorizedKeys.keyFiles = [
-      ./resources/remote-access.pub
-    ];
-    hashedPasswordFile = config.sops.secrets."noah/password".path;
+  sops.secrets."noah/password" = {
+    neededForUsers = true;
   };
 
-  home-manager.users.${username} = {
-    home.username = username;
-    home.homeDirectory = homeDir;
-
-    _module.args.my = config.my;
-
-    imports = [
+  my.users.users.noah = {
+    isAdmin = true;
+    extraGroups = [ "networkmanager" ];
+    name = "Noah Robinson";
+    uid = 1000;
+    hashedPasswordFile = config.sops.secrets."noah/password".path;
+    sshKeyFiles = [
+      ./resources/remote-access.pub
+    ];
+    homeImports = [
       ./git.nix
       ./shell.nix
       ./obsidian.nix
@@ -48,5 +27,17 @@ in
       ./matrix.nix
       ./syncthing.nix
     ];
+    idm = {
+      mailAddresses = [ "noah@narobin.com" ];
+      groups = [
+        "tailnet_users"
+        "idm_people_on_boarding"
+        "immich_admins"
+        "forgejo_admins"
+        "vaultwarden_users"
+        "miniflux_users"
+        "matrix_users"
+      ];
+    };
   };
 }

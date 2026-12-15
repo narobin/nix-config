@@ -1,36 +1,21 @@
-{
-  pkgs,
-  lib,
-  ...
-}:
-
-let
-  username = "cabine";
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-  homeDir = if isDarwin then /Users/${username} else "/home/${username}";
-in
-{
-  users.users.${username} = {
-    home = homeDir;
-    shell = pkgs.zsh;
-  }
-  // lib.optionalAttrs (!isDarwin) {
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-    ];
-    isNormalUser = true;
+_: {
+  my.users.users.cabine = {
+    name = "Zach Rice";
     uid = 1001;
-    # openssh.authorizedKeys.keyFiles = [
-    #   ./resources/remote-access.pub
-    # ];
-    # hashedPasswordFile = config.sops.secrets."cabine/password".path;
-  };
-
-  home-manager.users.${username} = {
-    imports = [
+    homeImports = [
       ./git.nix
       ./shell.nix
     ];
+    idm = {
+      mailAddresses = [ "zacharydavidrice@gmail.com" ];
+      groups = [
+        "tailnet_users"
+        "immich_users"
+        "forgejo_users"
+        "vaultwarden_users"
+        "miniflux_users"
+        "matrix_users"
+      ];
+    };
   };
 }

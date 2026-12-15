@@ -8,7 +8,6 @@
     ./nix.nix
     ./packages.nix
     ./security.nix
-    ./sops.nix
     ./system.nix
   ];
 

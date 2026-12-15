@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.my.profiles.aegean;
 in
@@ -81,34 +86,10 @@ in
           "idm_people_on_boarding" = { };
         };
 
-        # TODO: derive user definitions from custom users module
-        persons = {
-          "cabine" = {
-            displayName = "Zach Rice";
-            mailAddresses = [ "zacharydavidrice@gmail.com" ];
-            groups = [
-              "tailnet_users"
-              "immich_users"
-              "forgejo_users"
-              "vaultwarden_users"
-              "miniflux_users"
-              "matrix_users"
-            ];
-          };
-          "noah" = {
-            displayName = "Noah Robinson";
-            mailAddresses = [ "noah@narobin.com" ];
-            groups = [
-              "tailnet_users"
-              "idm_people_on_boarding"
-              "immich_admins"
-              "forgejo_admins"
-              "vaultwarden_users"
-              "miniflux_users"
-              "matrix_users"
-            ];
-          };
-        };
+        persons = lib.mapAttrs (_: inst: {
+          displayName = inst.name;
+          inherit (inst.idm) mailAddresses groups;
+        }) config.my.users.users;
 
         systems.oauth2 = {
           "tailscale" = {

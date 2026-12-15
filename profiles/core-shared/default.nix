@@ -3,6 +3,7 @@
     ./fonts.nix
     ./packages.nix
     ./shell.nix
+    ./sops.nix
     ./ssh.nix
     ./nix.nix
   ];

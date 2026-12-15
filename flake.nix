@@ -47,6 +47,9 @@
               };
             }
             sops-nix.darwinModules.sops
+            ./modules/shared
+            ./modules/darwin
+            ./users
             module
           ];
         };
@@ -71,7 +74,9 @@
               };
             }
             sops-nix.nixosModules.sops
+            ./modules/shared
             ./modules/nixos
+            ./users
             module
           ];
         };

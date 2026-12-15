@@ -1,7 +1,7 @@
-{ my, ... }:
+{ osConfig, ... }:
 {
   programs.zed-editor = {
-    enable = my.profiles.core.enableGui;
+    enable = osConfig.my.profiles.core.enableGui;
     extensions = [
       "html"
       "nix"

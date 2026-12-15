@@ -12,7 +12,7 @@
     ../../profiles/smart-home
     ../../profiles/aegean
 
-    ../../users/noah
+    # ../../users/noah
 
     # Legacy
     ./hardware.nix
@@ -53,6 +53,8 @@
         idmRoot = "narobin.com";
       };
     };
+
+    users.users.noah.enable = true;
   };
 
   # Legacy
