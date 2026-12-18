@@ -61,7 +61,8 @@
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "stalwart-pr": "stalwart-pr"
       }
     },
     "sops-nix": {
@@ -81,6 +82,23 @@
       "original": {
         "owner": "Mic92",
         "repo": "sops-nix",
+        "type": "github"
+      }
+    },
+    "stalwart-pr": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796033038,
+        "narHash": "sha256-vbMCW1Ak5oqpX9lrUbV5UYKXKH2Ehla3HCyf0kA5YPE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "08a36c119ac8efd245bcca35d6955d83b5cabf3c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "pull/552103/head",
+        "repo": "nixpkgs",
         "type": "github"
       }
     }

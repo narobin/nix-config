@@ -15,6 +15,10 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    stalwart-pr = {
+      url = "github:NixOS/nixpkgs/pull/552103/head";
+      flake = false;
+    };
   };
 
   outputs =
@@ -23,6 +27,7 @@
       nix-darwin,
       home-manager,
       sops-nix,
+      stalwart-pr,
       ...
     }@inputs:
     let
@@ -73,7 +78,9 @@
                   })
                 ];
               };
+              disabledModules = [ "services/mail/stalwart.nix" ];
             }
+            "${stalwart-pr}/nixos/modules/services/mail/stalwart"
             sops-nix.nixosModules.sops
             ./hardware/cpu
             ./hardware/gpu

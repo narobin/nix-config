@@ -9,8 +9,11 @@ let
 in
 {
   imports = [
-    ./matrix.nix
     ./cloudflare.nix
+    ./foundationdb.nix
+    ./garage.nix
+    ./matrix.nix
+    # ./stalwart.nix
   ];
 
   options.my.profiles.kybernet = {
