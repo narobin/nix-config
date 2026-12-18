@@ -22,7 +22,7 @@
 
     settings = {
       replication_factor = 1;
-      db_engine = "lmbdb";
+      db_engine = "lmdb";
       metadata_dir = "/var/lib/garage/meta";
       data_dir = "/var/lib/garage-data";
 
