@@ -79,6 +79,7 @@
                 ];
               };
               disabledModules = [ "services/mail/stalwart.nix" ];
+              documentation.doc.enable = false;
             }
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"
             sops-nix.nixosModules.sops
