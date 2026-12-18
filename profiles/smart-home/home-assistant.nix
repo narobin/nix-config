@@ -12,6 +12,7 @@ _: {
       "systemmonitor"
       "apple_tv"
       "tailscale"
+      "tesla_fleet"
     ];
 
     config = {
