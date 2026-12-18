@@ -1,7 +1,19 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 {
   sops.secrets."garage/rpc_secret" = {
     sopsFile = ./secrets.yaml;
+  };
+
+  fileSystems."/var/lib/private/garage-data" = {
+    device = "srv/garage/data";
+    fsType = "none";
+    options = [ "bind" ];
+    depends = [ "/srv" ];
   };
 
   services.garage = {
@@ -12,7 +24,7 @@
       replication_factor = 1;
       db_engine = "lmbdb";
       metadata_dir = "/var/lib/garage/meta";
-      data_dir = "/srv/garage/data";
+      data_dir = "/var/lib/garage-data";
 
       rpc_bind_addr = "127.0.0.1:3901";
       rpc_public_addr = "127.0.0.1:3901";
@@ -28,7 +40,11 @@
     };
   };
 
-  systemd.services.garage.serviceConfig.LoadCredential = "rpc_secret:${
-    config.sops.secrets."garage/rpc_secret".path
-  }";
+  systemd.services.garage = {
+    unitConfig.RequiresMountsFor = [ "/var/lib/private/garage-data" ];
+    serviceConfig = {
+      StateDirectory = lib.mkForce "garage garage-data";
+      LoadCredential = "rpc_secret:${config.sops.secrets."garage/rpc_secret".path}";
+    };
+  };
 }
