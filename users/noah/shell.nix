@@ -48,6 +48,8 @@ in
       shellAbbrs = {
         zed = "zeditor .";
         gamend = "git commit -a --amend --no-edit";
+        allow = "devenv allow && direnv allow";
+        devinit = "devenv init --include-envrc";
       }
       // lib.optionalAttrs isLinux {
         rebuild = "sudo nixos-rebuild switch --flake .#";
