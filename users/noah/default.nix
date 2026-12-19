@@ -38,6 +38,10 @@
         "vaultwarden_users"
         "miniflux_users"
         "matrix_users"
+        "stalwart_users"
+        "stalwart_family"
+        "stalwart_ops"
+        "stalwart_kybermen"
       ];
     };
   };

@@ -79,6 +79,7 @@
                 ];
               };
               disabledModules = [ "services/mail/stalwart.nix" ];
+              # TODO: turn back on once stalwart PR merged
               documentation.doc.enable = false;
             }
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"

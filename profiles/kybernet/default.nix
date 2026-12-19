@@ -13,7 +13,7 @@ in
     ./foundationdb.nix
     ./garage.nix
     ./matrix.nix
-    # ./stalwart.nix
+    ./stalwart.nix
   ];
 
   options.my.profiles.kybernet = {
