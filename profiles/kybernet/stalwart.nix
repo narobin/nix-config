@@ -1,34 +1,50 @@
 { pkgs, config, ... }:
 let
-  cfg = config.my.profiles.kybernet;
-  mailURL = "https://mail.${cfg.baseDomain}";
+  # cfg = config.my.profiles.kybernet;
+  # mailURL = "https://mail.${cfg.baseDomain}";
+  mailURL = "https://mail.aegean-penny.ts.net";
   ports = {
     management = 8081;
   };
   portsList = builtins.attrValues ports;
+  oauthRedirectURLs = [
+    "${mailURL}/account/oauth/callback"
+    "${mailURL}/admin/oauth/callback"
+  ];
+  oauthClientId = "stalwart-webui";
+  cred = c: "/run/credentials/stalwart.service/${c}";
+  secretTemplate = {
+    sopsFile = ./secrets.yaml;
+  };
 in
 {
   sops.secrets = {
-    "stalwart/admin-password" = {
-      sopsFile = ./secrets.yaml;
-      owner = "stalwart";
-    };
-    "stalwart/garage-env" = {
-      sopsFile = ./secrets.yaml;
-    };
+    "stalwart/admin-password" = secretTemplate;
+    "stalwart/garage-key-id" = secretTemplate;
+    "stalwart/garage-secret" = secretTemplate;
+    "stalwart/cloudflare-token" = secretTemplate;
   };
+
+  my.services.tailscale-butler.services.mail.https = ports.management;
 
   services = {
     stalwart = {
       enable = true;
       package = pkgs.stalwart_1;
       url = mailURL;
+      recovery = {
+        enable = false;
+        port = 8081;
+      };
       admin = {
         enable = true;
         username = "admin";
       };
       credentials = {
         admin = config.sops.secrets."stalwart/admin-password".path;
+        garage-key-id = config.sops.secrets."stalwart/garage-key-id".path;
+        garage-secret = config.sops.secrets."stalwart/garage-secret".path;
+        cloudflare-token = config.sops.secrets."stalwart/cloudflare-token".path;
       };
       stateVersion = "26.11";
       settings = {
@@ -36,6 +52,7 @@ in
       };
       provision = {
         enable = true;
+        urls = [ "http://[::1]:${toString ports.management}" ];
 
         objects = {
           NetworkListener = {
@@ -46,23 +63,44 @@ in
                 name = "management";
                 protocol = "http";
                 bind = [
-                  "[::]:${ports.management}"
+                  "[::]:${toString ports.management}"
                 ];
                 implicitTls = false;
               };
             };
           };
 
-          Domain.objects.primary = {
-            name = "kyber.land";
+          DnsServer = {
+            reconcile = true;
+            objects.cloudflare = {
+              "@type" = "Cloudflare";
+              description = "Cloudflare DNS";
+              secret = {
+                "@type" = "File";
+                filePath = cred "cloudflare-token";
+              };
+            };
+          };
+
+          Domain = {
+            reconcile = true;
+            objects = {
+              primary = {
+                name = "kyber.land";
+                dnsManagement = {
+                  "@type" = "Automatic";
+                  dnsServerId = "#cloudflare";
+                };
+              };
+            };
           };
 
           Directory.objects.kanidm = {
             "@type" = "Oidc";
             description = "Kanidm OIDC";
-            issuerUrl = "https://idm.narobin.com/oauth2/openid/stalwart-webui";
+            issuerUrl = "https://idm.narobin.com/oauth2/openid/${oauthClientId}";
             acceptedAudiences = [
-              "stalwart-webui"
+              oauthClientId
             ];
             claimUsername = "preferred_username";
             usernameDomain = "kyber.land";
@@ -71,11 +109,36 @@ in
             unscopedTokens = "interoperable";
           };
 
+          OAuthClient.objects.${oauthClientId} = {
+            clientId = oauthClientId;
+            description = "Stalwart WebUI";
+            redirectUris = oauthRedirectURLs;
+            scopes = [ "full" ];
+          };
+
+          Application = {
+            match = [ "description" ];
+            objects.webui = {
+              description = "Stalwart Web Interface";
+              inherit oauthClientId;
+              oauthScopes = [
+                "openid"
+                "email"
+                "profile"
+                "urn:stalwart:oauth:scope:full"
+              ];
+            };
+          };
+
           # TODO: create users from users module?
           # Account.objects = {};
         };
 
         singletons = {
+          SystemSettings = {
+            defaultHostname = "mail.kyber.land";
+            defaultDomainId = "#primary";
+          };
           Authentication = {
             directoryId = "#kanidm";
           };
@@ -88,12 +151,12 @@ in
               region = "homelab";
             };
             accessKeyId = {
-              "@type" = "EnvironmentVariable";
-              variableName = "GARAGE_ACCESS_KEY_ID";
+              "@type" = "File";
+              filePath = cred "garage-key-id";
             };
             secretKey = {
-              "@type" = "EnvironmentVariable";
-              variableName = "GARAGE_SECRET_ACCESS_KEY";
+              "@type" = "File";
+              filePath = cred "garage-secret";
             };
             sessionToken = {
               "@type" = "None";
@@ -112,18 +175,18 @@ in
         stalwart_kybermen = { };
       };
 
-      systems.oauth2."stalwart" = {
+      systems.oauth2.${oauthClientId} = {
         public = true;
-        displayName = "Stalwart";
+        displayName = "Stalwart WebUI";
         originLanding = mailURL;
-        originUrl = [
-          "${mailURL}/account/oauth/callback"
-        ];
+        originUrl = oauthRedirectURLs;
+
         preferShortUsername = true;
         scopeMaps."stalwart_users" = [
           "openid"
           "email"
           "profile"
+          "urn:stalwart:oauth:scope:full"
         ];
         claimMaps.stalwart_groups = {
           joinType = "array";
@@ -146,9 +209,6 @@ in
     wants = [
       "foundationdb.service"
       "garage.service"
-    ];
-    serviceConfig.EnvironmentFile = [
-      config.sops.secrets."stalwart/garage-env".path
     ];
   };
 
