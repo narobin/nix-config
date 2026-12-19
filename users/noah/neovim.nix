@@ -1,46 +1,116 @@
 _: {
-  programs.neovim = {
+  programs.nixvim = {
     enable = true;
-    initLua = ''
-      vim.opt.expandtab = true
-      vim.opt.tabstop = 2
-      vim.opt.shiftwidth = 2
-      vim.opt.softtabstop = 2
-      vim.opt.smarttab = true
-      vim.opt.shiftround = true
-      vim.opt.smartindent = true
-      vim.opt.autoindent = true
 
-      vim.opt.wrap = true
-      vim.opt.linebreak = true
-      vim.opt.breakindent = true
-      vim.opt.breakindentopt = "shift:2"
-      vim.opt.showbreak = "↳ "
+    opts = {
+      # Indentation & tabs
+      expandtab = true;
+      tabstop = 2;
+      shiftwidth = 2;
+      softtabstop = 2;
+      smarttab = true;
+      shiftround = true;
+      smartindent = true;
+      autoindent = true;
 
-      vim.opt.ignorecase = true
-      vim.opt.smartcase = true
-      vim.opt.hlsearch = true
-      vim.opt.incsearch = true
+      # Wrapping
+      wrap = true;
+      linebreak = true;
+      breakindent = true;
+      breakindentopt = "shift:2";
+      showbreak = "↳ ";
 
-      vim.opt.number = true
-      vim.opt.relativenumber = true
-      vim.opt.signcolumn = "yes"
-      vim.opt.cursorline = true
-      vim.opt.termguicolors = true
-      vim.opt.scrolloff = 8
-      vim.opt.sidescrolloff = 8
-      vim.opt.wrapscan = true
+      # Search
+      ignorecase = true;
+      smartcase = true;
+      hlsearch = true;
+      incsearch = true;
 
-      vim.opt.backspace = "indent,eol,start"
-      vim.opt.clipboard = "unnamedplus"
-      vim.opt.swapfile = false
-      vim.opt.backup = false
-      vim.opt.undofile = true
-      vim.opt.undodir = vim.fn.stdpath("state") .. "/undo"
-      vim.opt.completeopt = "menuone,noselect"
+      # UI & navigation
+      number = true;
+      relativenumber = true;
+      signcolumn = "yes";
+      cursorline = true;
+      termguicolors = true;
+      scrolloff = 8;
+      sidescrolloff = 8;
+      wrapscan = true;
 
-      vim.opt.foldmethod = "indent"
-      vim.opt.foldlevel = 99
-    '';
+      # Editing, clipboard & files
+      backspace = [
+        "indent"
+        "eol"
+        "start"
+      ];
+      clipboard = "unnamedplus";
+      swapfile = false;
+      backup = false;
+      undofile = true;
+      undodir.__raw = ''vim.fn.stdpath("state") .. "/undo"'';
+      completeopt = [
+        "menuone"
+        "noselect"
+      ];
+
+      # Folding
+      foldmethod = "indent";
+      foldlevel = 99;
+    };
+
+    plugins = {
+      blink-cmp.enable = true;
+
+      treesitter = {
+        enable = true;
+        settings = {
+          highlight.enable = true;
+          indent.enable = true;
+        };
+      };
+
+      conform-nvim = {
+        enable = true;
+        settings = {
+          format_on_save = {
+            lsp_format = "fallback";
+            timeout_ms = 500;
+          };
+          formatters_by_ft = {
+            nix = [ "nixfmt" ];
+            rust = [ "rustfmt" ];
+            python = [ "ruff_format" ];
+            typescript = [ "prettier" ];
+          };
+        };
+      };
+
+      fzf-lua.enable = true;
+      gitsigns.enable = true;
+      oil.enable = true;
+
+      lsp = {
+        enable = true;
+        servers = {
+          nixd = {
+            enable = true;
+            package = null;
+            settings = {
+              formatting.command = [ "nixfmt" ];
+            };
+          };
+          rust_analyzer = {
+            enable = true;
+            installCargo = false;
+            installRustc = false;
+            installRustfmt = false;
+            settings.rust-analyzer.check.command = "clippy";
+          };
+          ts_ls = {
+            enable = true;
+            package = null;
+          };
+        };
+      };
+    };
   };
 }

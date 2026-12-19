@@ -19,6 +19,7 @@
       url = "github:NixOS/nixpkgs/pull/552103/head";
       flake = false;
     };
+    nixvim.url = "github:nix-community/nixvim";
   };
 
   outputs =
@@ -28,6 +29,7 @@
       home-manager,
       sops-nix,
       stalwart-pr,
+      nixvim,
       ...
     }@inputs:
     let
@@ -48,6 +50,7 @@
                     home.stateVersion = "26.05";
                     programs.home-manager.enable = true;
                   })
+                  nixvim.homeModules.nixvim
                 ];
               };
             }
@@ -76,6 +79,7 @@
                     home.stateVersion = "26.05";
                     programs.home-manager.enable = true;
                   })
+                  nixvim.homeModules.nixvim
                 ];
               };
               disabledModules = [ "services/mail/stalwart.nix" ];
