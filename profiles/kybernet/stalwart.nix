@@ -2,6 +2,10 @@
 let
   cfg = config.my.profiles.kybernet;
   mailURL = "https://mail.${cfg.baseDomain}";
+  ports = {
+    management = 8081;
+  };
+  portsList = builtins.attrValues ports;
 in
 {
   sops.secrets = {
@@ -34,6 +38,21 @@ in
         enable = true;
 
         objects = {
+          NetworkListener = {
+            reconcile = true;
+            match = [ "name" ];
+            objects = {
+              listener-mgmt = {
+                name = "management";
+                protocol = "http";
+                bind = [
+                  "[::]:${ports.management}"
+                ];
+                implicitTls = false;
+              };
+            };
+          };
+
           Domain.objects.primary = {
             name = "kyber.land";
           };
@@ -132,4 +151,6 @@ in
       config.sops.secrets."stalwart/garage-env".path
     ];
   };
+
+  networking.firewall.allowedTCPPorts = portsList;
 }
