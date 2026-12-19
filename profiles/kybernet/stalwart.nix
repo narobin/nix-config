@@ -7,7 +7,7 @@ in
   sops.secrets = {
     "stalwart/admin-password" = {
       sopsFile = ./secrets.yaml;
-      user = "stalwart";
+      owner = "stalwart";
     };
     "stalwart/garage-env" = {
       sopsFile = ./secrets.yaml;
@@ -39,17 +39,17 @@ in
           };
 
           Directory.objects.kanidm = {
-            "@type" = "oidc";
+            "@type" = "Oidc";
             description = "Kanidm OIDC";
             issuerUrl = "https://idm.narobin.com/oauth2/openid/stalwart-webui";
-            acceptedAudiences = {
-              "stalwart-webui" = true;
-            };
+            acceptedAudiences = [
+              "stalwart-webui"
+            ];
             claimUsername = "preferred_username";
             usernameDomain = "kyber.land";
             claimName = "name";
             claimGroups = "groups";
-            unscopedTokens = "interoperableServices";
+            unscopedTokens = "interoperable";
           };
 
           # TODO: create users from users module?
@@ -61,7 +61,7 @@ in
             directoryId = "#kanidm";
           };
           BlobStore = {
-            "@type" = "s3";
+            "@type" = "S3";
             bucket = "stalwart";
             region = {
               "@type" = "Custom";

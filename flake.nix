@@ -83,6 +83,7 @@
               documentation.doc.enable = false;
             }
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"
+            "${stalwart-pr}/nixos/modules/services/mail/stalwart/provision.nix"
             sops-nix.nixosModules.sops
             ./hardware/cpu
             ./hardware/gpu
