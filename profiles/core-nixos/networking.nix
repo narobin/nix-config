@@ -6,7 +6,7 @@ in
   sops = {
     secrets."wireless/unit_221-psk" = { };
 
-    templates."wifi.env" = lib.mkIf cfg.enableWireless {
+    templates."wifi.env" = {
       owner = "wpa_supplicant";
       group = "wpa_supplicant";
       mode = "0400";
@@ -24,8 +24,8 @@ in
       enable = true;
     };
 
-    wireless = {
-      enable = config.my.profiles.core.enableWireless;
+    wireless = lib.mkIf cfg.enableWireless {
+      enable = true;
       secretsFile = config.sops.templates."wifi.env".path;
       networks = {
         "Unit 221".pskRaw = "ext:UNIT_221_PSK";

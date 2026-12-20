@@ -4,7 +4,7 @@
   pkgs,
   ...
 }:
-{
+lib.mkIf osConfig.my.profiles.core.enableGui {
   xdg.configFile =
     lib.optionalAttrs (osConfig.my.profiles.core.enableGui && !pkgs.stdenv.hostPlatform.isDarwin)
       {

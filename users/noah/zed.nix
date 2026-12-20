@@ -1,10 +1,10 @@
-{ osConfig, ... }:
+{ osConfig, lib, ... }:
 # let
 #   orangeDomain = "orange.aegean-penny.ts.net";
 # in
-{
+lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.zed-editor = {
-    enable = osConfig.my.profiles.core.enableGui;
+    enable = true;
     extensions = [
       "html"
       "nix"

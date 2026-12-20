@@ -1,7 +1,12 @@
-{ osConfig, pkgs, ... }:
 {
+  osConfig,
+  pkgs,
+  lib,
+  ...
+}:
+lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.ghostty = {
-    enable = osConfig.my.profiles.core.enableGui;
+    enable = true;
 
     package = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
 

@@ -1,7 +1,7 @@
-{ osConfig, ... }:
-{
+{ osConfig, lib, ... }:
+lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.obsidian = {
-    enable = osConfig.my.profiles.core.enableGui;
+    enable = true;
     cli.enable = true;
     vaults."coppermind" = {
       target = "coppermind";

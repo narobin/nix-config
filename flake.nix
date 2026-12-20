@@ -20,6 +20,10 @@
       flake = false;
     };
     nixvim.url = "github:nix-community/nixvim";
+    disko = {
+      url = "github:nix-community/disko/latest";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -30,6 +34,7 @@
       sops-nix,
       stalwart-pr,
       nixvim,
+      disko,
       ...
     }@inputs:
     let
@@ -86,12 +91,10 @@
               # TODO: turn back on once stalwart PR merged
               documentation.doc.enable = false;
             }
+            disko.nixosModules.disko
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"
             "${stalwart-pr}/nixos/modules/services/mail/stalwart/provision.nix"
             sops-nix.nixosModules.sops
-            ./hardware/cpu
-            ./hardware/gpu
-            ./hardware/nixos
             ./modules/shared
             ./modules/nixos
             ./users
@@ -103,6 +106,7 @@
       nixosConfigurations = {
         # servitor = mkHost ./hosts/servitor;
         vrrr = mkHost ./hosts/vrrr.nix;
+        astropath = mkHost ./hosts/astropath.nix;
       };
 
       darwinConfigurations = {

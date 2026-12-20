@@ -5,6 +5,8 @@ let
   mailURL = "https://mail.aegean-penny.ts.net";
   ports = {
     management = 8081;
+    smtp = 10025;
+    smpts = 10465;
   };
   portsList = builtins.attrValues ports;
   oauthRedirectURLs = [
@@ -66,6 +68,21 @@ in
                   "[::]:${toString ports.management}"
                 ];
                 implicitTls = false;
+              };
+              listener-smtp = {
+                name = "smtp";
+                protocol = "smtp";
+                bind = [
+                  "[::]:${toString ports.smtp}"
+                ];
+              };
+              listener-smtps = {
+                name = "smtps";
+                protocol = "smtp";
+                bind = [
+                  "[::]:${toString ports.smtps}"
+                ];
+                implicitTls = true;
               };
             };
           };
@@ -138,6 +155,9 @@ in
           SystemSettings = {
             defaultHostname = "mail.kyber.land";
             defaultDomainId = "#primary";
+            proxyTrustedNetworks = [
+              "100.106.0.0/10"
+            ];
           };
           Authentication = {
             directoryId = "#kanidm";
@@ -212,5 +232,5 @@ in
     ];
   };
 
-  networking.firewall.allowedTCPPorts = portsList;
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = portsList;
 }

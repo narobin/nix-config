@@ -1,5 +1,10 @@
-{ pkgs, ... }:
 {
+  pkgs,
+  lib,
+  osConfig,
+  ...
+}:
+lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.chromium = {
     enable = !pkgs.stdenv.hostPlatform.isDarwin;
     package = pkgs.ungoogled-chromium;

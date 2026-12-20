@@ -26,7 +26,7 @@
       ./neovim.nix
       ./niri.nix
       ./matrix.nix
-      ./syncthing.nix
+      #   ./syncthing.nix
     ];
     idm = {
       mailAddresses = [ "noah@narobin.com" ];
