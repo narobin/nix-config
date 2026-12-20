@@ -25,6 +25,7 @@ let
   );
 in
 {
+  # TODO: allow multiple TCP ports per service
   options.my.services.tailscale-butler = {
     enable = lib.mkEnableOption "Whether to enable the Butler service";
     services = lib.mkOption {

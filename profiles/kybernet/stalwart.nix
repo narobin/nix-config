@@ -7,6 +7,7 @@ let
     management = 8081;
     smtp = 10025;
     smtps = 10465;
+    imap = 993;
   };
   portsList = builtins.attrValues ports;
   oauthRedirectURLs = [
@@ -25,9 +26,13 @@ in
     "stalwart/garage-key-id" = secretTemplate;
     "stalwart/garage-secret" = secretTemplate;
     "stalwart/cloudflare-token" = secretTemplate;
+    "stalwart/purelymail-password" = secretTemplate;
   };
 
-  my.services.tailscale-butler.services.mail.https = ports.management;
+  my.services.tailscale-butler.services.mail = {
+    https = ports.management;
+    tcp = ports.imap;
+  };
 
   services = {
     stalwart = {
@@ -47,6 +52,7 @@ in
         garage-key-id = config.sops.secrets."stalwart/garage-key-id".path;
         garage-secret = config.sops.secrets."stalwart/garage-secret".path;
         cloudflare-token = config.sops.secrets."stalwart/cloudflare-token".path;
+        purelymail-password = config.sops.secrets."stalwart/purelymail-password".path;
       };
       stateVersion = "26.11";
       settings = {
@@ -84,6 +90,15 @@ in
                 ];
                 implicitTls = true;
               };
+              listener-imap = {
+                name = "imap";
+                protocol = "imap";
+                bind = [
+                  "[::]:${toString ports.imap}"
+                ];
+                useTls = true;
+                implicitTls = true;
+              };
             };
           };
 
@@ -107,7 +122,37 @@ in
                 dnsManagement = {
                   "@type" = "Automatic";
                   dnsServerId = "#cloudflare";
+                  publishRecords = [
+                    "autoConfig"
+                    "autoConfigLegacy"
+                    "autoDiscover"
+                    "caa"
+                    "dkim"
+                    "dmarc"
+                    "mtaSts"
+                    "mx"
+                    "srv"
+                    "tlsRpt"
+                  ];
                 };
+              };
+            };
+          };
+
+          MtaRoute.objects.purelymail = {
+            "@type" = "Relay";
+            name = "purelymail";
+            description = "Purelymail Relay";
+            host = "kyberland@purelymail.com";
+            port = 465;
+            protocol = "smtp";
+            implicitTls = true;
+            auth = {
+              "@type" = "Basic";
+              username = "kyberland@purelymail.com";
+              secret = {
+                "@type" = "File";
+                filePath = cred "purelymail-password";
               };
             };
           };
@@ -147,7 +192,7 @@ in
             };
           };
 
-          # TODO: create users from users module?
+          # TODO: create users from users module
           # Account.objects = {};
         };
 
@@ -182,6 +227,17 @@ in
               "@type" = "None";
             };
             verifyAfterWrite = true;
+          };
+          MtaOutboundStrategy = {
+            route = {
+              match = [
+                {
+                  "if" = "is_local_domain(rcpt_domain)";
+                  "then" = "'local'";
+                }
+              ];
+              "else" = "'purelymail'";
+            };
           };
         };
       };
