@@ -6,7 +6,7 @@ in
   sops = {
     secrets."wireless/unit_221-psk" = { };
 
-    templates."wifi.env" = {
+    templates."wifi.env" = lib.mkIf cfg.enableWireless {
       owner = "wpa_supplicant";
       group = "wpa_supplicant";
       mode = "0400";

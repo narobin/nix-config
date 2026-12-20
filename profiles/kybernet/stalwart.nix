@@ -6,7 +6,7 @@ let
   ports = {
     management = 8081;
     smtp = 10025;
-    smpts = 10465;
+    smtps = 10465;
   };
   portsList = builtins.attrValues ports;
   oauthRedirectURLs = [

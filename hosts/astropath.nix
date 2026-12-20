@@ -93,9 +93,9 @@
     };
   };
 
-  swapDevices = [
-    {
-      device = "/dev/disk/by-partlabel/disk-main-swap";
-    }
-  ];
+  # swapDevices = [
+  #   {
+  #     device = "/dev/disk/by-partlabel/disk-main-swap";
+  #   }
+  # ];
 }
