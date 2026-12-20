@@ -1,23 +1,26 @@
 keys:
-  - &codifier_host age1kgmcs6g2ry38gh3wwe6jtl3gscucx8pq6z505qk46v2x2cxccy0q86dswd
-  - &codifier_noah age12cgfdr7rxcr4555fwr4sg38cu6n97unpk66gkt9n5ts47reamgdq6vguy2
-  - &vrrr_host age17fjjnpf9pe3gqy8n65cy6mv2fpyxm92wm9d9q0sc9k2z43ulqfqqdznhrf
+    - &codifier_host age1kgmcs6g2ry38gh3wwe6jtl3gscucx8pq6z505qk46v2x2cxccy0q86dswd
+    - &codifier_noah age12cgfdr7rxcr4555fwr4sg38cu6n97unpk66gkt9n5ts47reamgdq6vguy2
+    - &vrrr_host age17fjjnpf9pe3gqy8n65cy6mv2fpyxm92wm9d9q0sc9k2z43ulqfqqdznhrf
+    - &astropath_host age1v7fwng7pdzey5lffc5rwrknupvym4jhm8dwj99jw44d8ajcd7uusu7gs5c
 creation_rules:
-  - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
-    key_groups:
-      - age:
-          - *codifier_host
-          - *codifier_noah
-          - *vrrr_host
-  - path_regex: ^profiles/[^/]+/secrets\.yaml$
-    key_groups:
-      - age:
-          - *codifier_host
-          - *vrrr_host
-          - *codifier_noah
-  - path_regex: ^users/[^/]+/secrets\.yaml$
-    key_groups:
-      - age:
-          - *codifier_host
-          - *vrrr_host
-          - *codifier_noah
+    - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
+      key_groups:
+          - age:
+                - *codifier_host
+                - *vrrr_host
+                - *codifier_noah
+    - path_regex: ^profiles/[^/]+/secrets\.yaml$
+      key_groups:
+          - age:
+                - *codifier_host
+                - *vrrr_host
+                - *astropath_host
+                - *codifier_noah
+    - path_regex: ^users/[^/]+/secrets\.yaml$
+      key_groups:
+          - age:
+                - *codifier_host
+                - *vrrr_host
+                - *astropath_host
+                - *codifier_noah
