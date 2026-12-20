@@ -9,6 +9,7 @@ creation_rules:
           - age:
                 - *codifier_host
                 - *vrrr_host
+                - *astropath_host
                 - *codifier_noah
     - path_regex: ^profiles/[^/]+/secrets\.yaml$
       key_groups:
