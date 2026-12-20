@@ -36,6 +36,10 @@ _: {
       10025
       10465
     ];
+    "ens3".allowedTCPPorts = [
+      25
+      465
+    ];
   };
 
   networking.firewall.allowedTCPPorts = [ 22 ];
