@@ -4,9 +4,9 @@
     (modulesPath + "/installer/scan/not-detected.nix")
 
     ../hardware/server
-    ./hardware/cpu
-    ./hardware/gpu
-    ./hardware/nixos
+    ../hardware/cpu
+    ../hardware/gpu
+    ../hardware/nixos
 
     ../profiles/core-nixos
     ../profiles/kybernet
