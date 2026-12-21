@@ -205,7 +205,7 @@ in
             defaultHostname = "mail.kyber.land";
             defaultDomainId = "#primary";
             proxyTrustedNetworks = [
-              "100.106.0.0/10"
+              "100.115.208.42"
             ];
           };
           Authentication = {
