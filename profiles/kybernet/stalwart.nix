@@ -31,11 +31,6 @@ in
     "stalwart/tailscale-cert/key" = secretTemplate;
   };
 
-  my.services.tailscale-butler.services.mail = {
-    https = ports.management;
-    tcp = ports.imap;
-  };
-
   services = {
     stalwart = {
       enable = true;
@@ -147,7 +142,7 @@ in
             "@type" = "Relay";
             name = "purelymail";
             description = "Purelymail Relay";
-            host = "kyberland@purelymail.com";
+            host = "smtp.purelymail.com";
             port = 465;
             protocol = "smtp";
             implicitTls = true;
@@ -206,6 +201,7 @@ in
             defaultDomainId = "#primary";
             proxyTrustedNetworks = [
               "100.115.208.42"
+              "fd7a:115c:a1e0::ff30:d02b"
             ];
           };
           Authentication = {
