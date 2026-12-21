@@ -8,6 +8,7 @@ let
     smtp = 10025;
     smtps = 10465;
     imap = 993;
+    submissions = 465;
   };
   portsList = builtins.attrValues ports;
   oauthRedirectURLs = [
@@ -30,6 +31,8 @@ in
     "stalwart/tailscale-cert/cert" = secretTemplate;
     "stalwart/tailscale-cert/key" = secretTemplate;
   };
+
+  my.services.tailscale-butler.services.mail.https = ports.management;
 
   services = {
     stalwart = {
@@ -95,6 +98,13 @@ in
                 bind = [
                   "[::]:${toString ports.imap}"
                 ];
+                useTls = true;
+                implicitTls = true;
+              };
+              listener-submissions = {
+                name = "submissions";
+                protocol = "smtp";
+                bind = [ "[::]:${toString ports.submissions}" ];
                 useTls = true;
                 implicitTls = true;
               };
@@ -212,7 +222,7 @@ in
             bucket = "stalwart";
             region = {
               "@type" = "Custom";
-              url = "http://127.0.0.1:3901";
+              url = "http://127.0.0.1:3900";
               region = "homelab";
             };
             accessKeyId = {
@@ -276,15 +286,24 @@ in
     };
   };
 
-  systemd.services.stalwart = {
-    after = [
-      "tailscaled.service"
-      "foundationdb.service"
-      "garage.service"
-    ];
-    wants = [
-      "foundationdb.service"
-      "garage.service"
+  systemd = {
+    services.stalwart = {
+      after = [
+        "tailscaled.service"
+        "foundationdb.service"
+        "garage.service"
+      ];
+      wants = [
+        "foundationdb.service"
+        "garage.service"
+      ];
+      serviceConfig = {
+        LogsDirectory = "stalwart";
+        LogsDirectoryMode = "0750";
+      };
+    };
+    tmpfiles.rules = [
+      "d '/var/log/stalwart' 0750 '${config.services.stalwart.user}' '${config.services.stalwart.group}' 14d -"
     ];
   };
 
