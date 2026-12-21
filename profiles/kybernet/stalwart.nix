@@ -143,20 +143,6 @@ in
             };
           };
 
-          Certificate.objects.tailscale = {
-            certificate = {
-              "@type" = "File";
-              filePath = cred "tailscale-cert";
-            };
-            privateKey = {
-              "@type" = "File";
-              filePath = cred "tailscale-cert-key";
-            };
-            subjectAlternativeNames = [
-              "mail.aegean-penny.ts.net"
-            ];
-          };
-
           MtaRoute.objects.purelymail = {
             "@type" = "Relay";
             name = "purelymail";
