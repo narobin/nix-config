@@ -176,7 +176,7 @@ in
             claimUsername = "preferred_username";
             usernameDomain = "kyber.land";
             claimName = "name";
-            claimGroups = "groups";
+            claimGroups = "stalwart_groups";
             unscopedTokens = "interoperable";
           };
 
