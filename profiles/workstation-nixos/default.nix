@@ -24,10 +24,14 @@ in
     };
   };
 
-  config.assertions = [
-    {
-      assertion = cfg.remote-desktop.enable -> cfg.remote-desktop.user != null;
-      message = "services.remote-desktop.user must be set when remote-desktop is enabled";
-    }
-  ];
+  config = {
+    programs.nix-ld.enable = true;
+
+    assertions = [
+      {
+        assertion = cfg.remote-desktop.enable -> cfg.remote-desktop.user != null;
+        message = "services.remote-desktop.user must be set when remote-desktop is enabled";
+      }
+    ];
+  };
 }
