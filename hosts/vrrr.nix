@@ -52,10 +52,6 @@
         enable = true;
         user = "noah";
       };
-
-      aegean = {
-        idmRoot = "narobin.com";
-      };
     };
 
     users.users.noah.enable = true;

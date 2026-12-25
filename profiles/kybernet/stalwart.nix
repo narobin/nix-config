@@ -5,10 +5,10 @@
   ...
 }:
 let
-  profileCfg = config.my.profiles.kybernet;
   currentHost = config.my.hosts.${config.my.hostName};
   relayHosts = lib.filter (h: lib.elem "relay" h.roles) (lib.attrValues config.my.hosts);
   garageS3 = config.services.garage.settings.s3_api;
+  oauth = config.my.idm.oauthClients.${oauthClientId};
   stalwartDomain = "mail.internal";
   stalwartURL = "https://${stalwartDomain}";
   ports = {
@@ -176,7 +176,7 @@ in
           Directory.objects.kanidm = {
             "@type" = "Oidc";
             description = "Kanidm OIDC";
-            issuerUrl = "https://idm.narobin.com/oauth2/openid/${oauthClientId}";
+            inherit (oauth) issuerUrl;
             acceptedAudiences = [
               oauthClientId
             ];
@@ -256,53 +256,43 @@ in
         };
       };
     };
+  };
 
-    kanidm.provision = {
+  my = {
+    idm.oauthClients.${oauthClientId} = {
+      public = true;
+      displayName = "Stalwart WebUI";
+      originLanding = stalwartURL;
+      originUrl = oauthRedirectURLs;
+
+      preferShortUsername = true;
       groups = {
-        stalwart_users = {
-          members = [ "stalwart_admins" ];
-        };
+        stalwart_users.members = [ "stalwart_admins" ];
         stalwart_admins = { };
         stalwart_family = { };
         stalwart_ops = { };
         stalwart_kybermen = { };
       };
-
-      systems.oauth2.${oauthClientId} = {
-        public = true;
-        displayName = "Stalwart WebUI";
-        originLanding = stalwartURL;
-        originUrl = oauthRedirectURLs;
-
-        preferShortUsername = true;
-        scopeMaps."stalwart_users" = [
-          "openid"
-          "email"
-          "profile"
-          "urn:stalwart:oauth:scope:full"
-        ];
-        claimMaps."stalwart_groups" = {
-          joinType = "array";
-          valuesByGroup = {
-            stalwart_admins = [ "admin" ];
-            stalwart_family = [ "family" ];
-            stalwart_ops = [ "ops" ];
-            stalwart_kybermen = [ "kybermen" ];
-          };
+      scopeMaps."stalwart_users" = [
+        "openid"
+        "email"
+        "profile"
+        "urn:stalwart:oauth:scope:full"
+      ];
+      claimMaps."stalwart_groups" = {
+        joinType = "array";
+        valuesByGroup = {
+          stalwart_admins = [ "admin" ];
+          stalwart_family = [ "family" ];
+          stalwart_ops = [ "ops" ];
+          stalwart_kybermen = [ "kybermen" ];
         };
       };
     };
 
-    blocky.settings.customDNS.mapping.${stalwartDomain} =
-      builtins.concatStringsSep "," profileCfg.tailscaleIPs;
-
-    nginx.virtualHosts."mail.internal" = {
-      enableACME = true;
-      forceSSL = true;
-      locations."/" = {
-        proxyPass = "http://[::1]:${toString ports.management}";
-        proxyWebsockets = true;
-      };
+    services.internalVhosts.${stalwartDomain}.vhost.locations."/" = {
+      proxyPass = "http://[::1]:${toString ports.management}";
+      proxyWebsockets = true;
     };
   };
 

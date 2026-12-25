@@ -4,9 +4,6 @@
   config,
   ...
 }:
-let
-  cfg = config.my.profiles.aegean;
-in
 {
   imports = [
     ../core-shared
@@ -26,16 +23,6 @@ in
       default = config.my.network.tailnetDomain;
       example = "aegean-penny.ts.net";
     };
-    idmRoot = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = null;
-      example = "example.com";
-    };
-    idmDomain = lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = if cfg.idmRoot != null then "idm.${cfg.idmRoot}" else null;
-      example = "idm.example.com";
-    };
   };
 
   config.assertions = [
@@ -48,8 +35,8 @@ in
       message = "the aegean profile requires baseDomain to be specified";
     }
     {
-      assertion = config.my.profiles.aegean.idmDomain != null;
-      message = "the aegean profile requires idmDomain to be specified";
+      assertion = config.my.idm.domain != null;
+      message = "the aegean profile requires my.idm.domain to be specified";
     }
   ];
 }

@@ -17,18 +17,18 @@ in
     "step-ca/intermediate_password" = sopsTemplate;
   };
 
-  systemd.services = {
-    step-ca.serviceConfig.LoadCredential = [
-      "intermediate_key:${config.sops.secrets."step-ca/intermediate_key".path}"
-    ];
-    "acme-ca.internal" = {
-      after = [ "step-ca.service" ];
-      wants = [ "step-ca.service" ];
-    };
-    "acme-mail.internal" = {
-      after = [ "step-ca.service" ];
-      wants = [ "step-ca.service" ];
-    };
+  systemd.services.step-ca.serviceConfig.LoadCredential = [
+    "intermediate_key:${config.sops.secrets."step-ca/intermediate_key".path}"
+  ];
+
+  my.services.internalVhosts.${caDomain}.vhost.locations."/" = {
+    proxyPass = "https://[::1]:${toString srvCfg.port}";
+    extraConfig = ''
+      proxy_ssl_server_name on;
+      proxy_ssl_name ca.internal;
+      proxy_ssl_trusted_certificate ${rootCA};
+      proxy_ssl_verify on;
+    '';
   };
 
   security.acme = {
@@ -96,23 +96,6 @@ in
           maxVersion = 1.3;
           renegotiation = false;
         };
-      };
-    };
-
-    blocky.settings.customDNS.mapping.${caDomain} =
-      builtins.concatStringsSep "," profileCfg.tailscaleIPs;
-
-    nginx.virtualHosts."ca.internal" = {
-      enableACME = true;
-      forceSSL = true;
-      locations."/" = {
-        proxyPass = "https://[::1]:${toString srvCfg.port}";
-        extraConfig = ''
-          proxy_ssl_server_name on;
-          proxy_ssl_name ca.internal;
-          proxy_ssl_trusted_certificate ${rootCA};
-          proxy_ssl_verify on;
-        '';
       };
     };
   };

@@ -4,25 +4,8 @@ let
   # domain = "matrix.${profileCfg.baseDomain}";
 in
 {
-  sops = {
-    secrets = {
-      "cloudflare/kybernet/account-tag" = { };
-      "cloudflare/kybernet/tunnel-secret" = { };
-      "cloudflare/kybernet/tunnel-id" = { };
-    };
-
-    templates."kybernet-tunnel.json" = {
-      content = builtins.toJSON {
-        AccountTag = config.sops.placeholder."cloudflare/kybernet/account-tag";
-        TunnelSecret = config.sops.placeholder."cloudflare/kybernet/tunnel-secret";
-        TunnelID = profileCfg.cloudflareTunnelId;
-      };
-    };
-  };
-
-  services.cloudflared.tunnels.${profileCfg.cloudflareTunnelId} = {
-    certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
-    credentialsFile = config.sops.templates."kybernet-tunnel.json".path;
-    default = "http_status:404";
+  my.services.cloudflareTunnels.kybernet = {
+    tunnelName = profileCfg.cloudflareTunnelId;
+    tunnelId = profileCfg.cloudflareTunnelId;
   };
 }

@@ -5,21 +5,40 @@
 }:
 let
   cfg = config.my.profiles.aegean;
-  secrets = config.sops.secrets;
   srvCfg = config.services.forgejo;
   hostname = "forge.${cfg.baseDomain}";
 in
 {
-  sops.secrets = {
-    "kanidm/forgejo-basic-secret" = {
-      owner = "kanidm";
-      group = "kanidm";
+  my = {
+    services.tailscale-butler.services.forge = {
+      https = srvCfg.settings.server.HTTP_PORT;
+      tcp = srvCfg.settings.server.SSH_PORT;
     };
-  };
 
-  my.services.tailscale-butler.services.forge = {
-    https = srvCfg.settings.server.HTTP_PORT;
-    tcp = srvCfg.settings.server.SSH_PORT;
+    idm.oauthClients.forgejo = {
+      displayName = "Forgejo";
+      preferShortUsername = true;
+      originLanding = "https://${hostname}";
+      originUrl = [
+        "https://${hostname}/user/oauth2/Kanidm/callback"
+      ];
+      groups = {
+        "forgejo_users".members = [ "forgejo_admins" ];
+        "forgejo_admins" = { };
+      };
+      scopeMaps."forgejo_users" = [
+        "openid"
+        "email"
+        "profile"
+        "ssh_publickeys"
+      ];
+      claimMaps."forgejo_role" = {
+        joinType = "csv";
+        valuesByGroup = {
+          "forgejo_admins" = [ "admin" ];
+        };
+      };
+    };
   };
 
   services = {
@@ -54,36 +73,5 @@ in
 
     # TODO: set up runners
     forgejo-runner = { };
-
-    kanidm.provision = {
-      groups = {
-        "forgejo_users" = {
-          members = [ "forgejo_admins" ];
-        };
-        "forgejo_admins" = { };
-      };
-
-      systems.oauth2."forgejo" = {
-        displayName = "Forgejo";
-        preferShortUsername = true;
-        originLanding = "https://${hostname}";
-        originUrl = [
-          "https://${hostname}/user/oauth2/Kanidm/callback"
-        ];
-        basicSecretFile = secrets."kanidm/forgejo-basic-secret".path;
-        scopeMaps."forgejo_users" = [
-          "openid"
-          "email"
-          "profile"
-          "ssh_publickeys"
-        ];
-        claimMaps."forgejo_role" = {
-          joinType = "csv";
-          valuesByGroup = {
-            "forgejo_admins" = [ "admin" ];
-          };
-        };
-      };
-    };
   };
 }

@@ -1,6 +1,7 @@
 _: {
   my = {
     network.tailnetDomain = "aegean-penny.ts.net";
+    idm.rootDomain = "narobin.com";
 
     hosts = {
       vrrr = {
