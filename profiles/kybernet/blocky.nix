@@ -44,7 +44,7 @@ _: {
 
     nginx = {
       upstreams.blocky_doh = {
-        servers."127.0.0.1:4000" = { };
+        servers."[::1]:4000" = { };
         extraConfig = ''
           keepalive 32;
         '';
