@@ -28,9 +28,9 @@ in
             };
 
             certificateSecret = lib.mkOption {
-              type = lib.types.str;
-              default = "cloudflare/tunnel-cert";
-              description = "sops secret key for the Cloudflare origin certificate";
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Optional sops secret key for the Cloudflare origin certificate (only needed to create/manage routes)";
             };
 
             default = lib.mkOption {
@@ -63,6 +63,8 @@ in
           {
             "${t.secretPrefix}/account-tag" = { };
             "${t.secretPrefix}/tunnel-secret" = { };
+          }
+          // lib.optionalAttrs (t.certificateSecret != null) {
             ${t.certificateSecret} = { };
           }
           // lib.optionalAttrs (t.tunnelId == null) {
@@ -88,11 +90,15 @@ in
       enable = true;
       tunnels = lib.mapAttrs' (
         name: t:
-        lib.nameValuePair t.tunnelName {
-          certificateFile = config.sops.secrets.${t.certificateSecret}.path;
-          credentialsFile = config.sops.templates."${name}-tunnel.json".path;
-          inherit (t) default ingress originRequest;
-        }
+        lib.nameValuePair t.tunnelName (
+          {
+            credentialsFile = config.sops.templates."${name}-tunnel.json".path;
+            inherit (t) default ingress originRequest;
+          }
+          // lib.optionalAttrs (t.certificateSecret != null) {
+            certificateFile = config.sops.secrets.${t.certificateSecret}.path;
+          }
+        )
       ) cfg;
     };
   };

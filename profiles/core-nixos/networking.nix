@@ -3,10 +3,10 @@ let
   cfg = config.my.profiles.core;
 in
 {
-  sops = {
+  sops = lib.mkIf cfg.enableWireless {
     secrets."wireless/unit_221-psk" = { };
 
-    templates."wifi.env" = lib.mkIf cfg.enableWireless {
+    templates."wifi.env" = {
       owner = "wpa_supplicant";
       group = "wpa_supplicant";
       mode = "0400";

@@ -29,7 +29,10 @@ in
 
   my.services.cloudflareTunnels.kanidm = {
     ingress.${idmCfg.domain} = "https://127.0.0.1:8443";
-    originRequest.noTLSVerify = true;
+    originRequest = {
+      caPool = ../core-nixos/origin_ca_ecc_root.pem;
+      originServerName = idmCfg.domain;
+    };
   };
 
   services.kanidm = {

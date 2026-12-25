@@ -21,8 +21,13 @@ _: {
   };
 
   networking.firewall = {
-    # Prevent asymmetric Thread/Tailscale IPv6 packets from failing rpfilter
-    checkReversePath = "loose";
+    checkReversePath = "strict";
+
+    # Scope loose reverse-path exceptions strictly to Tailscale and Thread ULA traffic
+    extraReversePathFilterRules = ''
+      iifname "tailscale0" accept
+      iifname "enp0s31f6" ip6 saddr fd00::/8 ip6 saddr != fd7a:115c:a1e0::/48 accept
+    '';
 
     interfaces."enp0s31f6".allowedUDPPorts = [
       5353 # mDNS
@@ -31,7 +36,7 @@ _: {
 
     # Allow operational Matter UDP reports from the Thread mesh (fd00::/8) to ephemeral ports
     extraInputRules = ''
-      iifname "enp0s31f6" ip6 saddr fd00::/8 udp dport 1024-65535 accept
+      iifname "enp0s31f6" ip6 saddr fd00::/8 ip6 saddr != fd7a:115c:a1e0::/48 udp dport 32768-60999 udp dport != { 47998, 47999, 48000, 48002, 48010 } accept
     '';
   };
 }

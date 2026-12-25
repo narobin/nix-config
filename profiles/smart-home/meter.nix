@@ -1,41 +1,11 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 let
   cfg = config.my.profiles.smart-home.metering;
   mqttPort = (builtins.head config.services.mosquitto.listeners).port;
-  yamlFormat = pkgs.formats.yaml { };
-  rtlamrConfig = {
-    mqtt = {
-      host = "10.88.0.1";
-      port = mqttPort;
-      ha_autodiscovery = true;
-    };
-    meters = [
-      {
-        id = cfg.waterMeterId;
-        name = "Water Meter";
-        protocol = "r900";
-        unit_of_measurement = "ft³";
-        icon = "mdi:water";
-        format = "######.##";
-        state_class = "total_increasing";
-        device_class = "water";
-      }
-      # {
-      #   id = cfg.energyMeterId;
-      #   protocol = "scm";
-      #   name = "Electric Meter";
-      #   device_class = "energy";
-      #   unit_of_measurement = "kWh";
-      #   state_class = "total_increasing";
-      #   icon = "mdi:transmission-tower";
-      # }
-    ];
-  };
 in
 lib.mkIf cfg.enable {
   assertions = [
@@ -47,16 +17,41 @@ lib.mkIf cfg.enable {
 
   hardware.rtl-sdr.enable = true;
 
-  environment.etc."rtlamr2mqtt.yaml".source = yamlFormat.generate "rtlamr2mqtt.yaml" rtlamrConfig;
+  sops.templates."rtlamr2mqtt.yaml" = {
+    mode = "0400";
+    content = ''
+      mqtt:
+        host: "10.88.0.1"
+        port: ${toString mqttPort}
+        user: "rtlamr2mqtt"
+        password: "${config.sops.placeholder."mosquitto/rtlamr2mqtt-password"}"
+        ha_autodiscovery: true
+      meters:
+        - id: "${cfg.waterMeterId}"
+          name: "Water Meter"
+          protocol: "r900"
+          unit_of_measurement: "ft³"
+          icon: "mdi:water"
+          format: "######.##"
+          state_class: "total_increasing"
+          device_class: "water"
+    '';
+  };
 
   virtualisation.oci-containers.containers."rtlamr2mqtt" = {
+    # TODO: pin to an immutable @sha256: digest from docker.io
     image = "docker.io/allangood/rtlamr2mqtt:latest";
     volumes = [
-      "/etc/rtlamr2mqtt.yaml:/etc/rtlamr2mqtt.yaml"
+      "${config.sops.templates."rtlamr2mqtt.yaml".path}:/etc/rtlamr2mqtt.yaml:ro"
     ];
-    # Pass the USB RTL-SDR dongle into the container
     extraOptions = [
+      # TODO: restrict to a udev symlink for the RTL-SDR dongle instead of the entire USB bus
       "--device=/dev/bus/usb"
+      "--cap-drop=ALL"
+      "--read-only"
+      "--tmpfs=/tmp:rw,noexec,nosuid,size=16m"
+      "--tmpfs=/run:rw,noexec,nosuid,size=16m"
+      "--security-opt=no-new-privileges"
     ];
   };
 

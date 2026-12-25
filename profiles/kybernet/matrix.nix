@@ -31,7 +31,7 @@ in
     };
   };
 
-  systemd.services.matrix-continuwuity.serviceConfig.LoadCredential = [
+  systemd.services.continuwuity.serviceConfig.LoadCredential = [
     "continuwuity-oidc-secret:${oauth.secretFile}"
   ];
 
@@ -50,7 +50,7 @@ in
         oauth.oidc = {
           discovery_url = oauth.issuerUrl;
           client_id = "continuwuity";
-          client_secret_file = "/run/credentials/matrix-continuwuity.service/continuwuity-oidc-secret";
+          client_secret_file = "/run/credentials/continuwuity.service/continuwuity-oidc-secret";
         };
       };
     };

@@ -66,6 +66,12 @@ in
           badgerFileLoadingMode = "";
         };
         authority = {
+          policy = {
+            x509 = {
+              allow.dns = [ "*.internal" ];
+              allowWildcardNames = false;
+            };
+          };
           provisioners = [
             {
               type = "JWK";

@@ -69,7 +69,14 @@ in
       };
     };
 
-    openssh.settings.AllowUsers = [ srvCfg.user ];
+    openssh = {
+      settings.AllowUsers = [ srvCfg.user ];
+      extraConfig = ''
+        Match User ${srvCfg.user}
+          DisableForwarding yes
+          PermitTTY no
+      '';
+    };
 
     # TODO: set up runners
     forgejo-runner = { };

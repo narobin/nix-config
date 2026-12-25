@@ -138,7 +138,7 @@
         allowedTCPPortRanges = [
           {
             from = 47984;
-            to = 47990;
+            to = 47989;
           }
         ];
         allowedUDPPorts = [

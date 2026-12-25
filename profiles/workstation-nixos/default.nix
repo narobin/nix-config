@@ -11,5 +11,8 @@ _: {
 
   options.my.profiles.workstation = { };
 
-  config.assertions = [ ];
+  config = {
+    programs.nix-ld.enable = true;
+    assertions = [ ];
+  };
 }

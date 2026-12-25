@@ -13,6 +13,8 @@ _: {
         proxy_buffering off;
 
         add_header Alt-Svc 'h3=":443"; ma=86400' always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header X-Content-Type-Options "nosniff" always;
       '';
     };
 

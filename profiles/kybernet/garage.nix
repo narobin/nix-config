@@ -30,6 +30,7 @@
       rpc_public_addr = "127.0.0.1:3901";
 
       rpc_secret_file = "/run/credentials/garage.service/rpc_secret";
+      # Required because Garage's mode check rejects systemd LoadCredential's 0440/0444 permissions.
       allow_world_readable_secrets = true;
 
       s3_api = {
