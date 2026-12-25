@@ -1,4 +1,8 @@
-_: {
+{ config, ... }:
+let
+  profileCfg = config.my.profiles.kybernet;
+in
+{
   services = {
     blocky = {
       enable = true;
@@ -39,6 +43,7 @@ _: {
           maxTime = "30m";
           prefetching = true;
         };
+        customDNS.mapping."dns.internal" = builtins.concatStringsSep "," profileCfg.tailscaleIPs;
       };
     };
 
