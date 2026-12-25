@@ -1,3 +1,5 @@
 _: {
-  imports = [ ];
+  imports = [
+    ./syncthing.nix
+  ];
 }

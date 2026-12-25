@@ -1,10 +1,5 @@
+{ pkgs, ... }:
 {
-  osConfig,
-  pkgs,
-  lib,
-  ...
-}:
-lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.ghostty = {
     enable = true;
 

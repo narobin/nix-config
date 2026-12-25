@@ -1,12 +1,7 @@
+{ pkgs, ... }:
 {
-  pkgs,
-  lib,
-  osConfig,
-  ...
-}:
-lib.mkIf osConfig.my.profiles.core.enableGui {
   programs.chromium = {
-    enable = !pkgs.stdenv.hostPlatform.isDarwin;
+    enable = true;
     package = pkgs.ungoogled-chromium;
     extensions = [
       # Obsidian Web Clipper (official, from Chrome Web Store)

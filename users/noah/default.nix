@@ -16,22 +16,56 @@
     sshKeyFiles = [
       ./resources/remote-access.pub
     ];
-    homeImports = [
-      ./git.nix
-      ./shell.nix
-      ./obsidian.nix
-      ./zed.nix
-      ./ghostty.nix
-      ./ssh.nix
-      ./chromium.nix
-      ./1password.nix
-      ./neovim.nix
-      ./niri.nix
-      ./matrix.nix
-      ./syncthing.nix
-    ];
+    home = {
+      common = [
+        ./git.nix
+        ./shell.nix
+        ./ssh.nix
+        ./neovim.nix
+        ./1password.nix
+        ./matrix.nix
+      ];
+      gui = [
+        ./obsidian.nix
+        ./zed.nix
+        ./ghostty.nix
+      ];
+      linuxGui = [
+        ./chromium.nix
+        ./niri.nix
+      ];
+    };
+    syncthing = {
+      enable = true;
+      devices = {
+        codifier.id = "DLZHM6Z-EMWTNOC-JRLWXLI-BWCIXMI-4DUWX5R-LGTOAIB-UXSXNSS-U6DXCQA";
+        vrrr.id = "FTB6SPN-TBSPVV5-ZALDWMR-QP52SJE-SJJNW5D-4TI7LBT-4POVVH2-OV237QA";
+        vox.id = "MBEJNTC-T54UBTA-E5HA4TD-RVNVVZJ-WU4T5YN-NOLX52Z-U4BLBL3-457AHAH";
+      };
+      folders = {
+        shared = {
+          path = "~/Shared";
+          devices = [
+            "codifier"
+            "vrrr"
+            "vox"
+          ];
+        };
+        coppermind = {
+          path = "~/coppermind";
+          devices = [
+            "codifier"
+            "vrrr"
+            "vox"
+          ];
+        };
+      };
+    };
     idm = {
-      mailAddresses = [ "noah@narobin.com" ];
+      mailAddresses = [
+        "noah@narobin.com"
+        "noah@kyber.land"
+      ];
       groups = [
         "tailnet_users"
         "idm_people_on_boarding"

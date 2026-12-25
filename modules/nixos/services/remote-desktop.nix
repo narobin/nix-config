@@ -16,11 +16,17 @@
   config =
     let
       cfg = config.my.services.remote-desktop;
+      inherit (config.my.profiles.core) renderDevice;
+      useNvidia = config.my.hardware.gpu.nvidia.enable;
 
-      sunshinePkg = pkgs.sunshine.override {
-        cudaSupport = true;
-        cudaPackages = pkgs.cudaPackages_12;
-      };
+      sunshinePkg =
+        if useNvidia then
+          pkgs.sunshine.override {
+            cudaSupport = true;
+            cudaPackages = pkgs.cudaPackages_12;
+          }
+        else
+          pkgs.sunshine;
 
       sunshinePrepCmd = pkgs.writeShellScript "sunshine-prep" ''
         exec ${pkgs.wlr-randr}/bin/wlr-randr \
@@ -31,9 +37,10 @@
 
       sunshineConf = pkgs.writeText "sunshine-headless.conf" ''
         capture = wlr
-        encoder = nvenc
-        adapter_name = /dev/dri/renderD128
-        nvenc_preset = 1
+        ${lib.optionalString useNvidia ''
+          encoder = nvenc
+          nvenc_preset = 1
+        ''}adapter_name = ${renderDevice}
         origin_web_ui_allowed = pc
         upnp = disabled
         system_tray = disabled
@@ -98,6 +105,10 @@
           assertion = config.hardware.graphics.enable;
           message = "graphics must be enabled when remote-desktop is enabled";
         }
+        {
+          assertion = renderDevice != null;
+          message = "my.profiles.core.renderDevice must be set when remote-desktop is enabled";
+        }
       ];
 
       programs.labwc.enable = true;
@@ -153,12 +164,13 @@
         environment = {
           WLR_BACKENDS = "headless,libinput";
           WLR_LIBINPUT_NO_DEVICES = "1";
-          WLR_RENDER_DRM_DEVICE = "/dev/dri/renderD128";
+          WLR_RENDER_DRM_DEVICE = renderDevice;
           LIBSEAT_BACKEND = "noop";
 
-          # Expose NVIDIA /run/opengl-driver for NVENC encoding and 3D CAD OpenGL/Vulkan
           LD_LIBRARY_PATH = "/run/opengl-driver/lib";
           XDG_DATA_DIRS = "/run/opengl-driver/share:/run/current-system/sw/share:/etc/profiles/per-user/${cfg.user}/share";
+        }
+        // lib.optionalAttrs useNvidia {
           __EGL_VENDOR_LIBRARY_DIRS = "/run/opengl-driver/share/glvnd/egl_vendor.d";
           __GLX_VENDOR_LIBRARY_NAME = "nvidia";
         };

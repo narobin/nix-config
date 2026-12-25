@@ -10,10 +10,19 @@ let
   enabledUsers = lib.filterAttrs (_: inst: inst.enable) cfg.users;
   primaryUsers = lib.filterAttrs (_: inst: inst.isPrimary) enabledUsers;
   primaryUserNames = lib.attrNames primaryUsers;
+  hostSyncthingEnabled = config.my.services.syncthing.enable;
+  activeSyncthingUsers = lib.filterAttrs (
+    _: inst:
+    inst.syncthing.enable
+    && config.my.hostName != null
+    && (inst.syncthing.devices ? ${config.my.hostName})
+  ) enabledUsers;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   homeDir = username: if isDarwin then "/Users/${username}" else "/home/${username}";
 in
 {
+  options.my.services.syncthing.enable = lib.mkEnableOption "per-user Syncthing support on this host";
+
   options.my.users = {
     users = lib.mkOption {
       type = lib.types.attrsOf (
@@ -73,10 +82,62 @@ in
               description = "list of public key files which the user may log in with";
             };
 
-            homeImports = lib.mkOption {
-              type = lib.types.listOf lib.types.path;
-              default = [ ];
-              description = "list of home manager modules to import for this user";
+            home = {
+              common = lib.mkOption {
+                type = lib.types.listOf lib.types.path;
+                default = [ ];
+                description = "Home Manager modules imported on every host for this user";
+              };
+              gui = lib.mkOption {
+                type = lib.types.listOf lib.types.path;
+                default = [ ];
+                description = "Home Manager modules imported on GUI hosts for this user";
+              };
+              linuxGui = lib.mkOption {
+                type = lib.types.listOf lib.types.path;
+                default = [ ];
+                description = "Home Manager modules imported on Linux GUI hosts for this user";
+              };
+              darwinGui = lib.mkOption {
+                type = lib.types.listOf lib.types.path;
+                default = [ ];
+                description = "Home Manager modules imported on Darwin GUI hosts for this user";
+              };
+            };
+
+            syncthing = {
+              enable = lib.mkEnableOption "Syncthing for this user on Syncthing-enabled hosts";
+
+              portOffset = lib.mkOption {
+                type = lib.types.ints.unsigned;
+                default = 0;
+                description = "Port offset added to 22000 (sync), 21027 (discovery), and 8384 (GUI)";
+              };
+
+              sopsFile = lib.mkOption {
+                type = lib.types.path;
+                default = ../../profiles/workstation-shared/secrets.yaml;
+                description = "Sops file containing syncthing/<user>/<host>/{cert,key} secrets";
+              };
+
+              devices = lib.mkOption {
+                type = lib.types.attrsOf (
+                  lib.types.submodule {
+                    options.id = lib.mkOption {
+                      type = lib.types.str;
+                      description = "Syncthing device ID";
+                    };
+                  }
+                );
+                default = { };
+                description = "Syncthing peer devices (hosts and personal devices) for this user";
+              };
+
+              folders = lib.mkOption {
+                type = lib.types.attrsOf lib.types.anything;
+                default = { };
+                description = "Syncthing folders merged into services.syncthing.settings.folders";
+              };
             };
 
             idm = {
@@ -126,7 +187,32 @@ in
             }) inst.idm.groups
           ) cfg.users
         )
-      );
+      )
+      ++ lib.optionals hostSyncthingEnabled [
+        {
+          assertion =
+            let
+              offsets = lib.mapAttrsToList (_: inst: inst.syncthing.portOffset) activeSyncthingUsers;
+            in
+            lib.length offsets == lib.length (lib.unique offsets);
+          message = "active Syncthing users on '${toString config.my.hostName}' must have unique syncthing.portOffset values";
+        }
+      ];
+
+    sops.secrets = lib.mkIf (hostSyncthingEnabled && activeSyncthingUsers != { }) (
+      lib.mkMerge (
+        lib.mapAttrsToList (name: inst: {
+          "syncthing/${name}/${config.my.hostName}/cert" = {
+            inherit (inst.syncthing) sopsFile;
+            owner = name;
+          };
+          "syncthing/${name}/${config.my.hostName}/key" = {
+            inherit (inst.syncthing) sopsFile;
+            owner = name;
+          };
+        }) activeSyncthingUsers
+      )
+    );
 
     users.users = lib.mapAttrs (
       name: inst:
@@ -148,13 +234,30 @@ in
     ) enabledUsers;
 
     home-manager.users = lib.mapAttrs (_: inst: {
-      imports = inst.homeImports;
+      imports =
+        inst.home.common
+        ++ lib.optionals config.my.profiles.core.enableGui inst.home.gui
+        ++ lib.optionals (isLinux && config.my.profiles.core.enableGui) inst.home.linuxGui
+        ++ lib.optionals (isDarwin && config.my.profiles.core.enableGui) inst.home.darwinGui;
       programs.git.settings.user = {
         name = lib.mkIf (inst.name != null) (lib.mkDefault inst.name);
         email = lib.mkIf (inst.idm.mailAddresses != [ ]) (lib.mkDefault (lib.head inst.idm.mailAddresses));
       };
       # home.stateVersion = config.system.stateVersion;
     }) enabledUsers;
+  }
+  // lib.optionalAttrs (options ? networking.firewall) {
+    networking.firewall = lib.mkIf (hostSyncthingEnabled && activeSyncthingUsers != { }) {
+      allowedTCPPorts = lib.mapAttrsToList (
+        _: inst: 22000 + inst.syncthing.portOffset
+      ) activeSyncthingUsers;
+      allowedUDPPorts = lib.concatLists (
+        lib.mapAttrsToList (_: inst: [
+          (22000 + inst.syncthing.portOffset)
+          (21027 + inst.syncthing.portOffset)
+        ]) activeSyncthingUsers
+      );
+    };
   }
   // lib.optionalAttrs (options ? system.primaryUser) {
     system.primaryUser = lib.mkIf (lib.length primaryUserNames == 1) (

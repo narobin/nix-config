@@ -3,7 +3,7 @@ _: {
     isPrimary = true;
     name = "Zach Rice";
     uid = 1001;
-    homeImports = [
+    home.common = [
       ./git.nix
       ./shell.nix
     ];

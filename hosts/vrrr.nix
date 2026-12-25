@@ -30,6 +30,11 @@
       cpu.intel.enable = true;
     };
 
+    services.remote-desktop = {
+      enable = true;
+      user = "noah";
+    };
+
     profiles = {
       core = {
         enableGui = true;
@@ -46,11 +51,6 @@
         enable = true;
         waterMeterId = "1551542066";
         energyMeterId = "43724105";
-      };
-
-      workstation.remote-desktop = {
-        enable = true;
-        user = "noah";
       };
     };
 

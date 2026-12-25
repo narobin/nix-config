@@ -4,10 +4,12 @@ _: {
 
     ./1password.nix
     ./packages.nix
-    ./syncthing.nix
   ];
 
   options.my.profiles.workstation = { };
 
-  config.assertions = [ ];
+  config = {
+    my.services.syncthing.enable = true;
+    assertions = [ ];
+  };
 }
