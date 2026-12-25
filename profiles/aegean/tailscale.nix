@@ -1,7 +1,4 @@
 { config, ... }:
-let
-  cfg = config.services.tailscale;
-in
 {
   sops.secrets = {
     "vrrr/tailscale-key" = {
@@ -13,41 +10,33 @@ in
     };
   };
 
-  networking.firewall.interfaces.${cfg.interfaceName} = {
-    allowedUDPPorts = [ cfg.port ];
-  };
-
-  systemd.services.tailscaled.serviceConfig.Environment = [
-    "TS_DEBUG_FIREWALL_MODE=nftables"
-  ];
-
-  services = {
+  my.services = {
     tailscale = {
       enable = true;
       # TODO: make this key file handling more generic
       authKeyFile = config.sops.secrets."vrrr/tailscale-key".path;
       port = 30002;
     };
-    kanidm.provision = {
-      groups = {
-        "tailnet_users" = { };
-      };
+    tailscale-butler.enable = true;
+  };
 
-      systems.oauth2 = {
-        "tailscale" = {
-          displayName = "Tailscale";
-          originUrl = "https://login.tailscale.com/a/oauth_response";
-          originLanding = "https://login.tailscale.com/";
-          basicSecretFile = config.sops.secrets."kanidm/tailscale-basic-secret".path;
-          scopeMaps."tailnet_users" = [
-            "openid"
-            "email"
-            "profile"
-          ];
-        };
+  services.kanidm.provision = {
+    groups = {
+      "tailnet_users" = { };
+    };
+
+    systems.oauth2 = {
+      "tailscale" = {
+        displayName = "Tailscale";
+        originUrl = "https://login.tailscale.com/a/oauth_response";
+        originLanding = "https://login.tailscale.com/";
+        basicSecretFile = config.sops.secrets."kanidm/tailscale-basic-secret".path;
+        scopeMaps."tailnet_users" = [
+          "openid"
+          "email"
+          "profile"
+        ];
       };
     };
   };
-
-  my.services.tailscale-butler.enable = true;
 }
