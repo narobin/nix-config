@@ -27,8 +27,6 @@ in
     "stalwart/garage-secret" = secretTemplate;
     "stalwart/cloudflare-token" = secretTemplate;
     "stalwart/purelymail-password" = secretTemplate;
-    "stalwart/tailscale-cert/cert" = secretTemplate;
-    "stalwart/tailscale-cert/key" = secretTemplate;
   };
 
   security.acme.certs."mail.internal" = {
@@ -56,8 +54,6 @@ in
         garage-secret = config.sops.secrets."stalwart/garage-secret".path;
         cloudflare-token = config.sops.secrets."stalwart/cloudflare-token".path;
         purelymail-password = config.sops.secrets."stalwart/purelymail-password".path;
-        tailscale-cert-key = config.sops.secrets."stalwart/tailscale-cert/key".path;
-        tailscale-cert = config.sops.secrets."stalwart/tailscale-cert/cert".path;
       };
       stateVersion = "26.11";
       settings = {
