@@ -11,7 +11,6 @@ in
   imports = [
     ../core-shared
 
-    ./blocky.nix
     ./forge.nix
     ./immich.nix
     ./jellyfin.nix

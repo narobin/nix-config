@@ -9,6 +9,7 @@ let
 in
 {
   imports = [
+    ./blocky.nix
     ./ca.nix
     ./cloudflare.nix
     ./foundationdb.nix
