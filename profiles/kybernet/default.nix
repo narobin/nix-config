@@ -10,6 +10,7 @@ in
 {
   imports = [
     ./blocky.nix
+    ./bulwark.nix
     ./ca.nix
     ./cloudflare.nix
     ./foundationdb.nix
