@@ -18,8 +18,6 @@ in
 
     settings = {
       user = {
-        name = "Noah Robinson";
-        email = "noah@narobin.com";
         signingkey = "${config.home.homeDirectory}/.ssh/git-signing.pub";
       };
 

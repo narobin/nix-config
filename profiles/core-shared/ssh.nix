@@ -39,9 +39,7 @@ let
     "hmac-sha2-256-etm@openssh.com"
     "umac-128-etm@openssh.com"
   ];
-  allowedUsers = [
-    "noah"
-  ];
+  allowedUsers = lib.attrNames (lib.filterAttrs (_: inst: inst.enable) config.my.users.users);
   inherit (config.my.network) tailnetDomain;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   joinStr = list: lib.strings.concatStringsSep "," list;

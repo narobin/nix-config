@@ -1,11 +1,9 @@
-{ ... }:
-{
+_: {
   imports = [
-    ../modules/darwin
-    ../users/cabine
+    ../profiles/core-darwin
   ];
 
-  system.primaryUser = "cabine";
+  my.users.users.cabine.enable = true;
 
   nixpkgs.hostPlatform = "aarch64-darwin";
   system.stateVersion = 6;

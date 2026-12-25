@@ -1,5 +1,6 @@
 _: {
   my.users.users.cabine = {
+    isPrimary = true;
     name = "Zach Rice";
     uid = 1001;
     homeImports = [

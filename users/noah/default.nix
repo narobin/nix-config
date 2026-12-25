@@ -7,9 +7,11 @@
 
   my.users.users.noah = {
     isAdmin = true;
+    isPrimary = true;
     extraGroups = [ "networkmanager" ];
     name = "Noah Robinson";
     uid = 1000;
+    darwinUid = 501;
     hashedPasswordFile = config.sops.secrets."noah/hashed_password".path;
     sshKeyFiles = [
       ./resources/remote-access.pub

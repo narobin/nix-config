@@ -2,11 +2,14 @@
   lib,
   config,
   pkgs,
+  options,
   ...
 }:
 let
   cfg = config.my.users;
   enabledUsers = lib.filterAttrs (_: inst: inst.enable) cfg.users;
+  primaryUsers = lib.filterAttrs (_: inst: inst.isPrimary) enabledUsers;
+  primaryUserNames = lib.attrNames primaryUsers;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   homeDir = username: if isDarwin then "/Users/${username}" else "/home/${username}";
 in
@@ -22,6 +25,12 @@ in
               type = lib.types.bool;
               default = false;
               description = "admin permissions for this user";
+            };
+
+            isPrimary = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "set as system.primaryUser on Darwin when enabled";
             };
 
             extraGroups = lib.mkOption {
@@ -42,7 +51,14 @@ in
               type = lib.types.nullOr lib.types.number;
               default = null;
               example = 1000;
-              description = "UID for this user";
+              description = "UID for this user on Linux";
+            };
+
+            darwinUid = lib.mkOption {
+              type = lib.types.nullOr lib.types.number;
+              default = null;
+              example = 501;
+              description = "UID for this user on Darwin (left unmanaged when null)";
             };
 
             hashedPasswordFile = lib.mkOption {
@@ -87,19 +103,42 @@ in
   };
 
   config = {
-    assertions = lib.mapAttrsToList (name: inst: {
-      assertion = inst.uid != null;
-      message = "uid must be set for ${name}";
-    }) enabledUsers;
+    assertions =
+      lib.optionals isLinux (
+        lib.mapAttrsToList (name: inst: {
+          assertion = inst.uid != null;
+          message = "uid must be set for ${name}";
+        }) enabledUsers
+      )
+      ++ lib.optionals (options ? system.primaryUser) [
+        {
+          assertion = lib.length primaryUserNames <= 1;
+          message = "at most one enabled user may set isPrimary = true on Darwin";
+        }
+      ]
+      ++ lib.optionals (options ? services.kanidm.provision && config.services.kanidm.provision.enable) (
+        lib.concatLists (
+          lib.mapAttrsToList (
+            name: inst:
+            map (group: {
+              assertion = config.services.kanidm.provision.groups ? ${group};
+              message = "user '${name}' references undefined Kanidm group '${group}'";
+            }) inst.idm.groups
+          ) cfg.users
+        )
+      );
 
     users.users = lib.mapAttrs (
       name: inst:
+      let
+        resolvedUid = if isDarwin then inst.darwinUid else inst.uid;
+      in
       {
         home = homeDir name;
         description = lib.mkIf (inst.name != null) inst.name;
         shell = pkgs.zsh;
         openssh.authorizedKeys.keyFiles = inst.sshKeyFiles;
-        inherit (inst) uid;
+        uid = lib.mkIf (resolvedUid != null) resolvedUid;
       }
       // lib.optionalAttrs isLinux {
         extraGroups = inst.extraGroups ++ lib.optionals inst.isAdmin [ "wheel" ];
@@ -110,7 +149,16 @@ in
 
     home-manager.users = lib.mapAttrs (_: inst: {
       imports = inst.homeImports;
+      programs.git.settings.user = {
+        name = lib.mkIf (inst.name != null) (lib.mkDefault inst.name);
+        email = lib.mkIf (inst.idm.mailAddresses != [ ]) (lib.mkDefault (lib.head inst.idm.mailAddresses));
+      };
       # home.stateVersion = config.system.stateVersion;
     }) enabledUsers;
+  }
+  // lib.optionalAttrs (options ? system.primaryUser) {
+    system.primaryUser = lib.mkIf (lib.length primaryUserNames == 1) (
+      lib.mkDefault (lib.head primaryUserNames)
+    );
   };
 }
