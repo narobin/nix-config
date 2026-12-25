@@ -42,6 +42,7 @@
         "stalwart_family"
         "stalwart_ops"
         "stalwart_kybermen"
+        "stalwart_admins"
       ];
     };
   };

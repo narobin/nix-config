@@ -258,7 +258,10 @@ in
 
     kanidm.provision = {
       groups = {
-        stalwart_users = { };
+        stalwart_users = {
+          members = [ "stalwart_admins" ];
+        };
+        stalwart_admins = { };
         stalwart_family = { };
         stalwart_ops = { };
         stalwart_kybermen = { };
@@ -277,9 +280,10 @@ in
           "profile"
           "urn:stalwart:oauth:scope:full"
         ];
-        claimMaps.stalwart_groups = {
+        claimMaps."stalwart_groups" = {
           joinType = "array";
           valuesByGroup = {
+            stalwart_admins = [ "admin" ];
             stalwart_family = [ "family" ];
             stalwart_ops = [ "ops" ];
             stalwart_kybermen = [ "kybermen" ];
