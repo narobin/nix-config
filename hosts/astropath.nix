@@ -1,4 +1,4 @@
-{ lib, ... }: {
+_: {
   imports = [
     # ../hardware/server
 
@@ -17,12 +17,7 @@
     users.users.noah.enable = true;
   };
 
-  boot.loader = {
-    systemd-boot.enable = lib.mkForce false;
-    grub = {
-      enable = true;
-    };
-  };
+  boot.loader.grub.enable = true;
 
   disko.devices = {
     disk = {

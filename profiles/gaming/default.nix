@@ -7,7 +7,7 @@ in
     ./steam.nix
   ];
 
-  options.my.profiles.server = { };
+  options.my.profiles.gaming = { };
 
   config.assertions = [
     {

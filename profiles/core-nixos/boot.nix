@@ -9,10 +9,6 @@ _: {
   systemd.network.wait-online.enable = false;
 
   boot = {
-    loader = {
-      efi.canTouchEfiVariables = true;
-      systemd-boot.enable = true;
-    };
     supportedFilesystems = [ "btrfs" ];
     tmp = {
       tmpfsSize = "50%";
@@ -20,7 +16,6 @@ _: {
     };
     initrd = {
       supportedFilesystems = [ "btrfs" ];
-      availableKernelModules = [ "nvme" ];
       kernelModules = [ "btrfs" ];
       systemd.network.wait-online.enable = false;
     };

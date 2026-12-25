@@ -8,8 +8,6 @@
     ./system.nix
   ];
 
-  options.my.profiles.core = { };
-
   config.assertions = [
     {
       assertion = pkgs.stdenv.hostPlatform.isDarwin;

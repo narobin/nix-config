@@ -6,11 +6,12 @@
 }:
 let
   cfg = config.my.profiles.smart-home.metering;
+  mqttPort = (builtins.head config.services.mosquitto.listeners).port;
   yamlFormat = pkgs.formats.yaml { };
   rtlamrConfig = {
     mqtt = {
       host = "10.88.0.1";
-      inherit ((builtins.head config.services.mosquitto.listeners)) port;
+      port = mqttPort;
       ha_autodiscovery = true;
     };
     meters = [
@@ -59,5 +60,5 @@ lib.mkIf cfg.enable {
     ];
   };
 
-  networking.firewall.interfaces."podman0".allowedTCPPorts = [ 1883 ];
+  networking.firewall.interfaces."podman0".allowedTCPPorts = [ mqttPort ];
 }

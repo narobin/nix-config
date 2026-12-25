@@ -38,6 +38,19 @@
       ...
     }@inputs:
     let
+      homeManagerCommon = {
+        useGlobalPkgs = true;
+        useUserPackages = true;
+        extraSpecialArgs = { inherit inputs; };
+        sharedModules = [
+          (_: {
+            home.stateVersion = "26.05";
+            programs.home-manager.enable = true;
+          })
+          nixvim.homeModules.nixvim
+          ./modules/home
+        ];
+      };
       mkDarwinHost =
         module:
         nix-darwin.lib.darwinSystem {
@@ -45,20 +58,7 @@
           specialArgs = { inherit inputs; };
           modules = [
             home-manager.darwinModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = { inherit inputs; };
-                sharedModules = [
-                  (_: {
-                    home.stateVersion = "26.05";
-                    programs.home-manager.enable = true;
-                  })
-                  nixvim.homeModules.nixvim
-                ];
-              };
-            }
+            { home-manager = homeManagerCommon; }
             sops-nix.darwinModules.sops
             ./hardware/darwin
             ./modules/shared
@@ -75,18 +75,7 @@
           modules = [
             home-manager.nixosModules.home-manager
             {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = { inherit inputs; };
-                sharedModules = [
-                  (_: {
-                    home.stateVersion = "26.05";
-                    programs.home-manager.enable = true;
-                  })
-                  nixvim.homeModules.nixvim
-                ];
-              };
+              home-manager = homeManagerCommon;
               disabledModules = [ "services/mail/stalwart.nix" ];
               # TODO: turn back on once stalwart PR merged
               documentation.doc.enable = false;

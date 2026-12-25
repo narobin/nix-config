@@ -4,7 +4,7 @@
     ./tailscale.nix
   ];
 
-  options.my.profiles.server = { };
+  options.my.profiles.relay = { };
 
   config.assertions = [
     {

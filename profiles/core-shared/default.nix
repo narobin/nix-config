@@ -23,7 +23,7 @@
     };
 
     renderDevice = lib.mkOption {
-      type = lib.types.str;
+      type = lib.types.nullOr lib.types.str;
       default = null;
       description = "The /dev/dri path to the primary rendering device, if available";
     };
