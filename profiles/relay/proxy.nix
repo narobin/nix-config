@@ -17,6 +17,9 @@ _: {
 
       frontend ft_smtp_25
         bind :25
+        stick-table type ip size 100k expire 30s store conn_cur,conn_rate(10s)
+        tcp-request connection track-sc0 src
+        tcp-request connection reject if { sc0_conn_cur gt 20 } || { sc0_conn_rate gt 30 }
         default_backend bk_stalwart_smtp
 
       backend bk_stalwart_smtp
@@ -24,6 +27,9 @@ _: {
 
       frontend ft_smtps_465
         bind :465
+        stick-table type ip size 100k expire 30s store conn_cur,conn_rate(10s)
+        tcp-request connection track-sc0 src
+        tcp-request connection reject if { sc0_conn_cur gt 20 } || { sc0_conn_rate gt 30 }
         default_backend bk_stalwart_smtps
 
       backend bk_stalwart_smtps
@@ -31,16 +37,8 @@ _: {
     '';
   };
 
-  networking.firewall.interfaces = {
-    "tailscale0".allowedTCPPorts = [
-      10025
-      10465
-    ];
-    "ens3".allowedTCPPorts = [
-      25
-      465
-    ];
-  };
-
-  networking.firewall.allowedTCPPorts = [ 22 ];
+  networking.firewall.interfaces."ens3".allowedTCPPorts = [
+    25
+    465
+  ];
 }
