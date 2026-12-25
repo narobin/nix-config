@@ -44,10 +44,6 @@ in
     };
   };
 
-  systemd.services.immich-server.serviceConfig.LoadCredential = [
-    "immich-oidc-secret:${oauth.secretFile}"
-  ];
-
   services.immich = {
     enable = true;
     settings = {
@@ -56,7 +52,7 @@ in
         autoLaunch = true;
         autoRegister = true;
         clientId = "immich";
-        clientSecret._secret = "/run/credentials/immich-server.service/immich-oidc-secret";
+        clientSecret._secret = oauth.secretFile;
         inherit (oauth) issuerUrl;
         signingAlgorithm = "ES256";
         defaultStorageQuota = 30;
