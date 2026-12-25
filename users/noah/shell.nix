@@ -83,33 +83,33 @@ in
           "prefix"
         ];
         body = ''
-          set -l token_ref "op://Private/Stalwart Masked Email/credential"
+            set -l token_ref "op://Private/Stalwart Masked Email/credential"
 
-          if test -z "$domain"
-              echo "Usage: masked-login <domain-or-url> [title] [email-prefix]" >&2
-              return 1
-          end
+            if test -z "$domain"
+                echo "Usage: masked-login <domain-or-url> [title] [email-prefix]" >&2
+                return 1
+            end
 
-          set -l url "$domain"
-          if not string match -qr '^https?://' -- "$url"
-              set url "https://$url"
-          end
-          if test -z "$title"
-              set title (string replace -r '^https?://' "" -- "$url" | string replace -r '/.*$' "")
-          end
+            set -l url "$domain"
+            if not string match -qr '^https?://' -- "$url"
+                set url "https://$url"
+            end
+            if test -z "$title"
+                set title (string replace -r '^https?://' "" -- "$url" | string replace -r '/.*$' "")
+            end
 
-          set -l token (op read "$token_ref")
-          or return 1
+            set -l token (op read "$token_ref")
+            or return 1
 
-          set -l session (curl -sfS \
-              -H "Authorization: Bearer $token" \
-              "https://mail.internal/jmap/session" | string collect)
-          or return 1
+            set -l session (curl -sfS \
+                -H "Authorization: Bearer $token" \
+                "https://mail.internal/jmap/session" | string collect)
+            or return 1
 
-          set -l api_url (printf '%s' "$session" | jq -er '.apiUrl')
-          or return 1
-          set -l account_id (printf '%s' "$session" | jq -er '.primaryAccounts["urn:stalwart:jmap"] // .primaryAccounts["urn:ietf:params:jmap:mail"]')
-          or return 1
+            set -l api_url (printf '%s' "$session" | jq -er '.apiUrl')
+            or return 1
+            set -l account_id (printf '%s' "$session" | jq -er '.primaryAccounts["urn:stalwart:jmap"] // .primaryAccounts["urn:ietf:params:jmap:mail"]')
+            or return 1
 
           set -l create_obj (jq -cn \
               --arg desc "$title" \
@@ -118,48 +118,47 @@ in
               {
                 description: $desc,
                 forDomain: $for_domain,
-                createdBy: "1Password CLI",
-                enabled: true
+                enable: true
               } + (if $prefix != "" then { emailPrefix: $prefix } else {} end)
           ')
 
-          set -l payload (jq -cn \
-              --arg account_id "$account_id" \
-              --argjson obj "$create_obj" '
-              {
-                using: ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"],
-                methodCalls: [
-                  ["x:MaskedEmail/set", { accountId: $account_id, create: { new1: $obj } }, "c1"]
-                ]
-              }
-          ')
+            set -l payload (jq -cn \
+                --arg account_id "$account_id" \
+                --argjson obj "$create_obj" '
+                {
+                  using: ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"],
+                  methodCalls: [
+                    ["x:MaskedEmail/set", { accountId: $account_id, create: { new1: $obj } }, "c1"]
+                  ]
+                }
+            ')
 
-          set -l resp (curl -sfS -X POST \
-              -H "Authorization: Bearer $token" \
-              -H "Content-Type: application/json" \
-              --data "$payload" \
-              "$api_url" | string collect)
-          or return 1
+            set -l resp (curl -sfS -X POST \
+                -H "Authorization: Bearer $token" \
+                -H "Content-Type: application/json" \
+                --data "$payload" \
+                "$api_url" | string collect)
+            or return 1
 
-          set -l email (printf '%s' "$resp" | jq -er '.methodResponses[0][1].created.new1.email')
-          if test $status -ne 0 -o -z "$email"
-              echo "Failed to create masked email:" >&2
-              printf '%s\n' "$resp" | jq . >&2
-              return 1
-          end
+            set -l email (printf '%s' "$resp" | jq -er '.methodResponses[0][1].created.new1.email')
+            if test $status -ne 0 -o -z "$email"
+                echo "Failed to create masked email:" >&2
+                printf '%s\n' "$resp" | jq . >&2
+                return 1
+            end
 
-          op item create \
-              --category=login \
-              --title="$title" \
-              --url="$url" \
-              --generate-password \
-              "username=$email"
-          or begin
-              echo "Masked email created ($email), but 1Password item creation failed." >&2
-              return 1
-          end
+            op item create \
+                --category=login \
+                --title="$title" \
+                --url="$url" \
+                --generate-password \
+                "username=$email"
+            or begin
+                echo "Masked email created ($email), but 1Password item creation failed." >&2
+                return 1
+            end
 
-          echo "Created $title -> $email"
+            echo "Created $title -> $email"
         '';
       };
     };
