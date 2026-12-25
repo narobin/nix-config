@@ -97,7 +97,7 @@ in
           UseDns = false;
           StreamLocalBindUnlink = true;
           LoginGraceTime = 30;
-          AllowTcpForwarding = "no";
+          AllowTcpForwarding = true;
           PermitTunnel = "no";
           GatewayPorts = "no";
           ClientAliveInterval = 300;
@@ -123,7 +123,7 @@ in
           UseDNS no
           StreamLocalBindUnlink yes
           LoginGraceTime 30
-          AllowTcpForwarding no
+          AllowTcpForwarding yes
           PermitTunnel no
           GatewayPorts no
           ClientAliveInterval 300

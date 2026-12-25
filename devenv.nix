@@ -27,6 +27,8 @@ in
     nvd
     nix-tree
     nh
+    jq
+    mcp-nixos
     sops
     age
     git
@@ -63,7 +65,11 @@ in
       deadnix --edit .
       nixfmt .
     '';
-    check.exec = "nix flake check --all-systems --keep-going";
+    check.exec = ''
+      set -euo pipefail
+      nix flake check --all-systems --keep-going
+      nix eval --no-write-lock-file --json .#darwinConfigurations --apply 'builtins.mapAttrs (_: cfg: cfg.system.drvPath)' >/dev/null
+    '';
     # Swap `os` for `darwin` (macOS) or `home` (standalone Home Manager)
     switch.exec = "nh os switch .";
     test-build.exec = "nh os test .";

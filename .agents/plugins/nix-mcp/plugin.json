@@ -1,0 +1,6 @@
+{
+  "name": "nix-mcp",
+  "displayName": "Nix MCP",
+  "version": "1.0.0",
+  "description": "Repo-pinned mcp-nixos server for NixOS, Home Manager, nix-darwin, and Nixvim option and package lookup."
+}
