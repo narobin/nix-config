@@ -1,0 +1,200 @@
+name: Update flake.lock
+
+on:
+  schedule:
+    # 00:00 EST / 01:00 EDT — well before the 04:05 America/New_York autoUpgrade.
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-flake-lock
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-flake-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Lix
+        uses: samueldr/lix-gha-installer-action@v2026-06-15
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Update flake.lock
+        id: update
+        run: |
+          set -euo pipefail
+          cp flake.lock "$RUNNER_TEMP/flake.lock.before"
+
+          # Keep stalwart-pr pinned until pull/552103 is merged or explicitly bumped.
+          nix flake update nixpkgs nix-darwin home-manager sops-nix nixvim disko
+
+          if git diff --quiet flake.lock; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No flake input updates available."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            jq -rn \
+              --slurpfile old "$RUNNER_TEMP/flake.lock.before" \
+              --slurpfile new flake.lock '
+              def short: if . == null then "none" else .[0:7] end;
+              def repo_url($n):
+                if ($n.locked.type // "") == "github" then
+                  "https://github.com/\($n.locked.owner)/\($n.locked.repo)"
+                else null end;
+              ($old[0].nodes | keys) + ($new[0].nodes | keys)
+              | unique
+              | map(select(. != "root"))
+              | map(select(($old[0].nodes[.].locked // null) != ($new[0].nodes[.].locked // null)))
+              | map(
+                  . as $name
+                  | ($old[0].nodes[$name] // null) as $o
+                  | ($new[0].nodes[$name] // null) as $n
+                  | ($o.locked.rev // null) as $old_rev
+                  | ($n.locked.rev // null) as $new_rev
+                  | (repo_url($n // $o)) as $url
+                  | if $url != null and $old_rev != null and $new_rev != null then
+                      "| `\($name)` | [`\($old_rev | short)...\($new_rev | short)`](\($url)/compare/\($old_rev)...\($new_rev)) |"
+                    else
+                      "| `\($name)` | `\($old_rev | short)` -> `\($new_rev | short)` |"
+                    end
+                )
+              | if length == 0 then
+                  "No lockfile node revisions changed."
+                else
+                  (["| Input | Revision change |", "| --- | --- |"] + .) | join("\n")
+                end
+            ' > "$RUNNER_TEMP/flake-diff.md"
+          fi
+
+      - name: Verify NixOS and Darwin configurations
+        id: check
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          set -uo pipefail
+
+          nixos_status="pass"
+          darwin_status="pass"
+
+          echo "::group::nix flake check --all-systems --keep-going"
+          if ! nix flake check --all-systems --keep-going 2>&1 | tee "$RUNNER_TEMP/check-nixos.log"; then
+            nixos_status="fail"
+          fi
+          echo "::endgroup::"
+
+          echo "::group::nix eval darwinConfigurations"
+          if ! nix eval --no-write-lock-file --json .#darwinConfigurations \
+            --apply 'builtins.mapAttrs (_: cfg: cfg.system.drvPath)' >/dev/null 2>"$RUNNER_TEMP/check-darwin.log"; then
+            cat "$RUNNER_TEMP/check-darwin.log"
+            darwin_status="fail"
+          fi
+          echo "::endgroup::"
+
+          echo "nixos_status=$nixos_status" >> "$GITHUB_OUTPUT"
+          echo "darwin_status=$darwin_status" >> "$GITHUB_OUTPUT"
+          if [ "$nixos_status" = "pass" ] && [ "$darwin_status" = "pass" ]; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build pull request body
+        if: steps.update.outputs.changed == 'true'
+        env:
+          PASSED: ${{ steps.check.outputs.passed }}
+          NIXOS_STATUS: ${{ steps.check.outputs.nixos_status }}
+          DARWIN_STATUS: ${{ steps.check.outputs.darwin_status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          {
+            if [ "$PASSED" = "true" ]; then
+              echo "All flake evaluation checks passed. Auto-merging into \`main\`."
+            else
+              echo "> **Warning:** Evaluation checks failed. This PR has been flagged and was **not** merged."
+            fi
+
+            echo ""
+            echo "### Updated Inputs (\`stalwart-pr\` excluded)"
+            echo ""
+            cat "$RUNNER_TEMP/flake-diff.md"
+
+            echo ""
+            echo "### Verification"
+            echo ""
+            echo "| Check | Status |"
+            echo "| --- | --- |"
+            echo "| \`nix flake check --all-systems --keep-going\` (vrrr, astropath) | \`$NIXOS_STATUS\` |"
+            echo "| \`nix eval .#darwinConfigurations\` (throne-console, codifier) | \`$DARWIN_STATUS\` |"
+            echo ""
+            echo "Workflow run: $RUN_URL"
+
+            if [ "$NIXOS_STATUS" = "fail" ]; then
+              echo ""
+              echo "<details><summary>NixOS flake check log (tail)</summary>"
+              echo ""
+              echo '```text'
+              tail -n 120 "$RUNNER_TEMP/check-nixos.log"
+              echo '```'
+              echo "</details>"
+            fi
+
+            if [ "$DARWIN_STATUS" = "fail" ]; then
+              echo ""
+              echo "<details><summary>Darwin eval log (tail)</summary>"
+              echo ""
+              echo '```text'
+              tail -n 120 "$RUNNER_TEMP/check-darwin.log"
+              echo '```'
+              echo "</details>"
+            fi
+          } > "$RUNNER_TEMP/pr-body.md"
+
+      - name: Create or update pull request
+        id: cpr
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ github.token }}
+          branch: chore/update-flake-lock
+          base: main
+          delete-branch: true
+          commit-message: "chore(flake): update flake.lock"
+          title: "${{ steps.check.outputs.passed == 'true' && 'chore(flake): update flake.lock' || 'chore(flake): update flake.lock [check failed]' }}"
+          body-path: ${{ runner.temp }}/pr-body.md
+          draft: ${{ steps.check.outputs.passed == 'true' && 'false' || 'always-true' }}
+          labels: ${{ steps.check.outputs.passed == 'true' && 'dependencies,automated' || 'dependencies,automated,flake-check-failed' }}
+
+      - name: Update PR state and automerge on pass
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PASSED: ${{ steps.check.outputs.passed }}
+        run: |
+          set -euo pipefail
+          pr="$PR_NUMBER"
+          if [ -z "$pr" ]; then
+            pr="$(gh pr list --head chore/update-flake-lock --state open --json number --jq '.[0].number // empty')"
+          fi
+          if [ -z "$pr" ]; then
+            echo "No open PR found for chore/update-flake-lock."
+            exit 1
+          fi
+
+          if [ "$PASSED" = "true" ]; then
+            gh pr edit "$pr" --remove-label flake-check-failed || true
+            gh pr ready "$pr" || true
+            gh pr merge "$pr" --squash --delete-branch
+          else
+            echo "Checks failed; leaving PR #$pr flagged as draft with flake-check-failed label."
+            exit 1
+          fi
