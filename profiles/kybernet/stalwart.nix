@@ -1,10 +1,8 @@
 { pkgs, config, ... }:
 let
   profileCfg = config.my.profiles.kybernet;
-  # cfg = config.my.profiles.kybernet;
-  # mailURL = "https://mail.${cfg.baseDomain}";
-  mailURL = "https://mail.aegean-penny.ts.net";
   stalwartDomain = "mail.internal";
+  stalwartURL = "https://${stalwartDomain}";
   ports = {
     management = 8081;
     smtp = 10025;
@@ -12,10 +10,9 @@ let
     imap = 993;
     submissions = 465;
   };
-  portsList = builtins.attrValues ports;
   oauthRedirectURLs = [
-    "${mailURL}/account/oauth/callback"
-    "${mailURL}/admin/oauth/callback"
+    "${stalwartURL}/account/oauth/callback"
+    "${stalwartURL}/admin/oauth/callback"
   ];
   oauthClientId = "stalwart-webui";
   cred = c: "/run/credentials/stalwart.service/${c}";
@@ -34,8 +31,6 @@ in
     "stalwart/tailscale-cert/key" = secretTemplate;
   };
 
-  my.services.tailscale-butler.services.mail.https = ports.management;
-
   security.acme.certs."mail.internal" = {
     group = "acme";
     reloadServices = [ "stalwart.service" ];
@@ -46,7 +41,7 @@ in
     stalwart = {
       enable = true;
       package = pkgs.stalwart_1;
-      url = mailURL;
+      url = stalwartURL;
       recovery = {
         enable = false;
         port = 8081;
@@ -272,7 +267,7 @@ in
       systems.oauth2.${oauthClientId} = {
         public = true;
         displayName = "Stalwart WebUI";
-        originLanding = mailURL;
+        originLanding = stalwartURL;
         originUrl = oauthRedirectURLs;
 
         preferShortUsername = true;
@@ -328,5 +323,9 @@ in
     ];
   };
 
-  networking.firewall.interfaces."tailscale0".allowedTCPPorts = portsList;
+  networking.firewall.interfaces."tailscale0".allowedTCPPorts = with ports; [
+    imap
+    smtp
+    smtps
+  ];
 }
