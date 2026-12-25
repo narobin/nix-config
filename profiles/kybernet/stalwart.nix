@@ -1,8 +1,10 @@
 { pkgs, config, ... }:
 let
+  profileCfg = config.my.profiles.kybernet;
   # cfg = config.my.profiles.kybernet;
   # mailURL = "https://mail.${cfg.baseDomain}";
   mailURL = "https://mail.aegean-penny.ts.net";
+  stalwartDomain = "mail.internal";
   ports = {
     management = 8081;
     smtp = 10025;
@@ -33,6 +35,12 @@ in
   };
 
   my.services.tailscale-butler.services.mail.https = ports.management;
+
+  security.acme.certs."mail.internal" = {
+    group = "acme";
+    reloadServices = [ "stalwart.service" ];
+  };
+  users.users.nginx.extraGroups = [ "acme" ];
 
   services = {
     stalwart = {
@@ -73,9 +81,9 @@ in
                 name = "management";
                 protocol = "http";
                 bind = [
-                  "[::]:${toString ports.management}"
+                  "[::1]:${toString ports.management}"
                 ];
-                implicitTls = false;
+                useTls = false;
               };
               listener-smtp = {
                 name = "smtp";
@@ -284,6 +292,18 @@ in
         };
       };
     };
+
+    blocky.settings.customDNS.mapping.${stalwartDomain} =
+      builtins.concatStringsSep "," profileCfg.tailscaleIPs;
+
+    nginx.virtualHosts."mail.internal" = {
+      enableACME = true;
+      forceSSL = true;
+      locations."/" = {
+        proxyPass = "http://[::1]:${toString ports.management}";
+        proxyWebsockets = true;
+      };
+    };
   };
 
   systemd = {
@@ -300,6 +320,7 @@ in
       serviceConfig = {
         LogsDirectory = "stalwart";
         LogsDirectoryMode = "0750";
+        SupplementaryGroups = [ "acme" ];
       };
     };
     tmpfiles.rules = [

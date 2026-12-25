@@ -41,6 +41,10 @@
       kybernet = {
         baseDomain = "kyber.land";
         cloudflareTunnelId = "6b54e053-ba1a-4ea9-adf4-183bd84226c0";
+        tailscaleIPs = [
+          "100.106.147.120"
+          "fd7a:115c:a1e0::b130:9379"
+        ];
       };
 
       smart-home.metering = {

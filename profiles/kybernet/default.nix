@@ -9,10 +9,12 @@ let
 in
 {
   imports = [
+    ./ca.nix
     ./cloudflare.nix
     ./foundationdb.nix
     ./garage.nix
     ./matrix.nix
+    ./nginx.nix
     ./stalwart.nix
   ];
 
@@ -29,6 +31,12 @@ in
       default = null;
       example = "00000000-0000-0000-0000-000000000000";
       description = "ID of tunnel used to expose public services";
+    };
+
+    tailscaleIPs = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "tailscale IP of this host";
     };
   };
 
@@ -48,6 +56,10 @@ in
     {
       assertion = pkgs.stdenv.hostPlatform.isLinux;
       message = "the kybernet profile can only be used by Linux machines";
+    }
+    {
+      assertion = cfg.tailscaleIPs != [ ];
+      message = "at least one tailscale IP must be specified when the kybernet profile is enabled";
     }
   ];
 }
