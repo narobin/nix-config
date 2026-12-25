@@ -3,6 +3,7 @@ keys:
     - &codifier_noah age12cgfdr7rxcr4555fwr4sg38cu6n97unpk66gkt9n5ts47reamgdq6vguy2
     - &vrrr_host age17fjjnpf9pe3gqy8n65cy6mv2fpyxm92wm9d9q0sc9k2z43ulqfqqdznhrf
     - &astropath_host age16c5d0skhgtj6646y6jps79kgapth2cu3xm88ty0wfdafwgcyq3ys3xffvz
+    - &astropath_noah age1pq1nsfvmukrrwdksh437f3kdyztwa2jln0qvn285q3a7drjve7w602fa59kf3znetns3w0lfuay6sdvafdkvne42zler38vpcwyeuzx63rn0mkheq53df930z3wvz4k8qrxkffu28lglwt8gfu8t9msdjkp98l4qkvkjffx924r0ldeegmkhsqu9sy8wedppd56rpa5vvp3v00tjatwetzgxcuacluf3pt9w3q8dg7eyjkq72gqarkxf47tzvwreppx564zavy004d6ykd629e0g98wu0zn49ux8uzuecax2dg7xpndezswj9fk2tgn7w3vjssg222m2zgwrk46wesk7evyjpf9csmgqqzd9g4mnjqm6f5qndvw2lnnv604twwrzugs64endqv95rdd6vdx05kv92zspw44xjm8hteasvp8cjk9xe96nxnt0zjl5q0awxn979qggpv50fh8v88xgydufghwuwu9nz2uvq48edjhwyw56ryj27wwm5vrv0pvgc0f8vxcv23j0vkr7wf4l3mnym7tkdyne0z9hckz6g58hujvtk58exjkrryxwdprkj2ffd7cj5h43j4ljk4p5qdpds62m74cgjdggml9xv5kcz6hntyz4duxk7j0gnqsquznfug4dh2mlya8tu9eegwdppvqacz6zz4j6tpqxuydkl77vu3ygsq9h37x858rxplyf3gcycdf2pvj3qvrc6763vkkrg0ql2sm557zh7gr855e059d3n0cu6nkheydgt9yv0ph0yj9y4ppqyvzwdv4cfs670pveqxhx00rzc7vxkjhjqt5ja8jn24w0gmr3gwn8u5dj326hlrpr8th0r4efp3p0kwt9g7ps7mfhl0cdsq3wx0mnarkv03uxjdyzar25j89zdy8f6r3ce5rpfp8zdtjyyxdq2yw7d6ap8ru58kkdyncyxjkhfpn3gnftsrpkpkfg47f3yv9w6xxd3z9etmcd2m2rj895rzpcfvuqpefayngkr49j7gngfszwpszv735qzx9ceqcz4mjqm50jjfcj97gvxgplt33sudh5e8tfjfkg754tear8cntysscq2d6agcqdq7wh5j9lvfs2s27klp762fz2d7vlg5u4d6pxdugrxded9nvsz2d89pvdtz6jwfj5cu6qkkfsx59ukycsxuzpf2cjqyhja2zd3df2vm833xj5gd2pfuygxvw9k2uwgzr8x2nnsgp3rmkc88upe5wp79yyfhzhqalng5rwczuqxasd6eqcp2hwx40d3qwlqqpt4z9nz4pzpuhgxyhjjh665xys4ejh8fnekcjttu6fn0z2vzj46wt7hdje4z9s60k2a9hnpcvksnd87fjspm2qpxv5xzdmxrp4pq9tzd9jne4s2aw820az0y7rvvu54mjc9jhy75rtnvjk6xs3y59e09zsp9nhyxtpjkmzwdgdyz4rfuyuz6fesarp03mkwe86wa7adm34ykqsq8dexgys6z7x0p55tcm7kfcyqx0zt5aqu7kq3ahqmn2kzmrjkskzh04ay566znenq3y5ec52ru822yhw2najwkw8r4ugccuvpd6eweh3xaumkd3z4qmh7rnrs7dcwz5cdxuamyh0wf36k84vzfpndl2svzgtugd2y9pe6tfyvq8ckfcfd6mp4yckf36fkq8pcqpq5cc69uw39un4u2tatr2vyzn9g72t3m48cjakprt7pc24sa9xvf3l3l37qtxuygqydw55n564r0q8wpsfuxqcdnhj88kpkfzr04ruv64t3ru939cvumnevlndqpw5nzul2qmk7t5a8tt5rgwkm0yypgrzkdrwfa8hee4677r8aalsqzvwpgsaaqvfast9fpzn6xmrhfmkluyh5jce3pesytnndzccvu8psqmkywpt20p6tsrp99ywzkcfdwjvsy5qtg9
 creation_rules:
     - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
       key_groups:
@@ -11,6 +12,7 @@ creation_rules:
                 - *vrrr_host
                 - *astropath_host
                 - *codifier_noah
+                - *astropath_noah
     - path_regex: ^profiles/[^/]+/secrets\.yaml$
       key_groups:
           - age:
@@ -18,6 +20,7 @@ creation_rules:
                 - *vrrr_host
                 - *astropath_host
                 - *codifier_noah
+                - *astropath_noah
     - path_regex: ^users/[^/]+/secrets\.yaml$
       key_groups:
           - age:
@@ -25,3 +28,4 @@ creation_rules:
                 - *vrrr_host
                 - *astropath_host
                 - *codifier_noah
+                - *astropath_noah
