@@ -13,7 +13,6 @@ in
       "cloudflare/kanidm/account-tag" = { };
       "cloudflare/kanidm/tunnel-secret" = { };
       "cloudflare/kanidm/tunnel-id" = { };
-      "cloudflare/tunnel-cert" = { };
       "cloudflare/kanidm/certificate" = {
         owner = "kanidm";
         group = "kanidm";
@@ -45,14 +44,14 @@ in
     cloudflared = {
       enable = true;
       tunnels."kanidm" = {
-        certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
         credentialsFile = config.sops.templates."kanidm-tunnel.json".path;
         default = "http_status:404";
         ingress = {
           ${cfg.idmDomain} = "https://127.0.0.1:8443";
         };
         originRequest = {
-          noTLSVerify = true;
+          caPool = ../core-nixos/origin_ca_ecc_root.pem;
+          originServerName = cfg.idmDomain;
         };
       };
     };

@@ -7,15 +7,14 @@ in
 {
   sops.secrets = {
     "kanidm/continuwuity-basic-secret" = {
+      owner = "kanidm";
       group = "kanidm";
-      mode = "0440";
     };
   };
 
   services = {
     matrix-continuwuity = {
       enable = true;
-      group = "kanidm";
 
       settings = {
         global = {
@@ -30,7 +29,7 @@ in
             # TODO: declare IDM base url in module then use here
             discovery_url = "https://idm.narobin.com/oauth2/openid/continuwuity";
             client_id = "continuwuity";
-            client_secret_file = config.sops.secrets."kanidm/continuwuity-basic-secret".path;
+            client_secret_file = "/run/credentials/continuwuity.service/oidc_secret";
           };
         };
       };
@@ -68,4 +67,8 @@ in
         };
       };
   };
+
+  systemd.services.continuwuity.serviceConfig.LoadCredential = [
+    "oidc_secret:${config.sops.secrets."kanidm/continuwuity-basic-secret".path}"
+  ];
 }

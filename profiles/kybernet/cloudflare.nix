@@ -21,7 +21,6 @@ in
   };
 
   services.cloudflared.tunnels.${profileCfg.cloudflareTunnelId} = {
-    certificateFile = config.sops.secrets."cloudflare/tunnel-cert".path;
     credentialsFile = config.sops.templates."kybernet-tunnel.json".path;
     default = "http_status:404";
   };

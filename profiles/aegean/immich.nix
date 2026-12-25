@@ -6,10 +6,19 @@ let
   hostname = "capture.${cfg.baseDomain}";
 in
 {
-  sops.secrets = {
-    "kanidm/immich-basic-secret" = {
-      group = "kanidm";
-      mode = "0440";
+  sops = {
+    secrets = {
+      "kanidm/immich-basic-secret" = {
+        owner = "kanidm";
+        group = "kanidm";
+      };
+    };
+
+    templates."immich-oidc-secret" = {
+      owner = config.services.immich.user;
+      group = config.services.immich.group;
+      mode = "0400";
+      content = config.sops.placeholder."kanidm/immich-basic-secret";
     };
   };
 
@@ -18,14 +27,13 @@ in
   services = {
     immich = {
       enable = true;
-      group = "kanidm";
       settings = {
         oauth = {
           enabled = true;
           autoLaunch = true;
           autoRegister = true;
           clientId = "immich";
-          clientSecret._secret = secrets."kanidm/immich-basic-secret".path;
+          clientSecret._secret = config.sops.templates."immich-oidc-secret".path;
           issuerUrl = "https://${cfg.idmDomain}/oauth2/openid/immich";
           signingAlgorithm = "ES256";
           defaultStorageQuota = 30;
