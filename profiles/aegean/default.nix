@@ -23,7 +23,7 @@ in
   options.my.profiles.aegean = {
     baseDomain = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
-      default = null;
+      default = config.my.network.tailnetDomain;
       example = "aegean-penny.ts.net";
     };
     idmRoot = lib.mkOption {

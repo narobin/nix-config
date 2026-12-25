@@ -1,10 +1,4 @@
-{
-  lib,
-  config,
-  pkgs,
-  ...
-}:
-{
+_: {
   imports = [
     ../core-shared
 
@@ -13,17 +7,7 @@
     ./syncthing.nix
   ];
 
-  options.my.profiles.workstation = {
-    hostname = lib.mkOption {
-      type = lib.types.str;
-      default =
-        if pkgs.stdenv.hostPlatform.isDarwin then
-          config.networking.localHostName
-        else
-          config.networking.hostName;
-      description = "hostname of the machine";
-    };
-  };
+  options.my.profiles.workstation = { };
 
   config.assertions = [ ];
 }

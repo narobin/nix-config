@@ -37,7 +37,8 @@ in
 
     tailscaleIPs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ ];
+      default =
+        if config.my.hostName != null then config.my.hosts.${config.my.hostName}.tailscaleIPs else [ ];
       description = "tailscale IP of this host";
     };
   };

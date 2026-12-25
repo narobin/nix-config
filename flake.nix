@@ -52,11 +52,12 @@
         ];
       };
       mkDarwinHost =
-        module:
+        name: module:
         nix-darwin.lib.darwinSystem {
           system = "aarch64-darwin";
           specialArgs = { inherit inputs; };
           modules = [
+            (_: { my.hostName = name; })
             home-manager.darwinModules.home-manager
             { home-manager = homeManagerCommon; }
             sops-nix.darwinModules.sops
@@ -64,15 +65,17 @@
             ./modules/shared
             ./modules/darwin
             ./users
+            ./hosts
             module
           ];
         };
       mkHost =
-        module:
+        name: module:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [
+            (_: { my.hostName = name; })
             home-manager.nixosModules.home-manager
             {
               home-manager = homeManagerCommon;
@@ -87,20 +90,21 @@
             ./modules/shared
             ./modules/nixos
             ./users
+            ./hosts
             module
           ];
         };
     in
     {
       nixosConfigurations = {
-        # servitor = mkHost ./hosts/servitor;
-        vrrr = mkHost ./hosts/vrrr.nix;
-        astropath = mkHost ./hosts/astropath.nix;
+        # servitor = mkHost "servitor" ./hosts/servitor;
+        vrrr = mkHost "vrrr" ./hosts/vrrr.nix;
+        astropath = mkHost "astropath" ./hosts/astropath.nix;
       };
 
       darwinConfigurations = {
-        throne-console = mkDarwinHost ./hosts/throne-console.nix;
-        codifier = mkDarwinHost ./hosts/codifier.nix;
+        throne-console = mkDarwinHost "throne-console" ./hosts/throne-console.nix;
+        codifier = mkDarwinHost "codifier" ./hosts/codifier.nix;
       };
     };
 }

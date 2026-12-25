@@ -1,12 +1,20 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 let
   profileCfg = config.my.profiles.kybernet;
+  currentHost = config.my.hosts.${config.my.hostName};
+  relayHosts = lib.filter (h: lib.elem "relay" h.roles) (lib.attrValues config.my.hosts);
+  garageS3 = config.services.garage.settings.s3_api;
   stalwartDomain = "mail.internal";
   stalwartURL = "https://${stalwartDomain}";
   ports = {
     management = 8081;
-    smtp = 10025;
-    smtps = 10465;
+    smtp = currentHost.ports.stalwartSmtp;
+    smtps = currentHost.ports.stalwartSmtps;
     imap = 993;
     submissions = 465;
   };
@@ -208,10 +216,7 @@ in
           SystemSettings = {
             defaultHostname = "mail.kyber.land";
             defaultDomainId = "#primary";
-            proxyTrustedNetworks = [
-              "100.115.208.42"
-              "fd7a:115c:a1e0::ff30:d02b"
-            ];
+            proxyTrustedNetworks = lib.concatMap (h: h.tailscaleIPs) relayHosts;
           };
           Authentication = {
             directoryId = "#kanidm";
@@ -221,8 +226,8 @@ in
             bucket = "stalwart";
             region = {
               "@type" = "Custom";
-              url = "http://127.0.0.1:3900";
-              region = "homelab";
+              url = "http://${garageS3.api_bind_addr}";
+              region = garageS3.s3_region;
             };
             accessKeyId = {
               "@type" = "File";

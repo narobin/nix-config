@@ -42,6 +42,7 @@ let
   allowedUsers = [
     "noah"
   ];
+  inherit (config.my.network) tailnetDomain;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   joinStr = list: lib.strings.concatStringsSep "," list;
 in
@@ -63,17 +64,25 @@ in
           CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
           Ciphers ${joinStr allowedCiphers}
           MACs ${joinStr allowedMACS}
+      ''
+      + lib.optionalString (tailnetDomain != null) ''
 
-        Host *.aegean-penny.ts.net
+        Host *.${tailnetDomain}
           ForwardAgent yes
+      ''
+      + ''
 
         Host *
-          CanonicalizeHostname yes
-          CanonicalDomains aegean-penny.ts.net
-          CanonicalizeMaxDots 0
-          ControlMaster auto
-          ControlPath ~/.ssh/cm-%C
-          ControlPersist 10m
+      ''
+      + lib.optionalString (tailnetDomain != null) ''
+        CanonicalizeHostname yes
+        CanonicalDomains ${tailnetDomain}
+        CanonicalizeMaxDots 0
+      ''
+      + ''
+        ControlMaster auto
+        ControlPath ~/.ssh/cm-%C
+        ControlPersist 10m
       '';
 
       services.openssh = {

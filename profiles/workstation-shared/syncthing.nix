@@ -5,7 +5,7 @@
   ...
 }:
 let
-  host = config.my.profiles.workstation.hostname;
+  host = config.my.hostName;
   syncthingSecret = {
     sopsFile = ./secrets.yaml;
     # TODO: make this flexible for multiple users

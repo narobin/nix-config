@@ -9,7 +9,6 @@ _: {
 
   hardware.facter.reportPath = ./astropath.facter.json;
 
-  networking.hostName = "astropath";
   nixpkgs.hostPlatform = "x86_64-linux";
   system.stateVersion = "26.05";
 

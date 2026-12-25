@@ -2,7 +2,7 @@
 lib.optionalAttrs (osConfig.my.profiles ? workstation) {
   services.syncthing =
     let
-      host = osConfig.my.profiles.workstation.hostname;
+      host = osConfig.my.hostName;
     in
     {
       enable = true;

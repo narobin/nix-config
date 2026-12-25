@@ -13,12 +13,6 @@
 
   users.users.noah.uid = lib.mkForce 501;
 
-  networking = {
-    hostName = "codifier.narobin.com";
-    localHostName = "codifier";
-    computerName = "Codifier";
-  };
-
   nixpkgs.hostPlatform = "aarch64-darwin";
   system.stateVersion = 7;
 }

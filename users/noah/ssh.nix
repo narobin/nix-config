@@ -2,9 +2,12 @@
   pkgs,
   lib,
   config,
+  osConfig,
   ...
 }:
 let
+  inherit (osConfig.my.network) tailnetDomain;
+  tailnetPattern = "*.${tailnetDomain}";
   onePasswordPath =
     if pkgs.stdenv.hostPlatform.isDarwin then
       "${config.home.homeDirectory}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
@@ -20,20 +23,21 @@ in
     enableDefaultConfig = false;
 
     settings = {
-      "github.com" = lib.hm.dag.entryBefore [ "*.aegean-penny.ts.net" ] {
+      "github.com" = lib.hm.dag.entryBefore (lib.optional (tailnetDomain != null) tailnetPattern) {
         User = "git";
         IdentitiesOnly = "yes";
         IdentityFile = "~/.ssh/github.pub";
       };
 
-      "*.aegean-penny.ts.net" = lib.hm.dag.entryBefore [ "local-1password-agent" ] {
-        IdentitiesOnly = "yes";
-        IdentityFile = "~/.ssh/remote-access.pub";
-      };
-
       "local-1password-agent" = {
         header = ''Match host * exec "/bin/sh -c 'test ''${#SSH_CONNECTION} -eq 0'"'';
         IdentityAgent = ''"${onePasswordPath}"'';
+      };
+    }
+    // lib.optionalAttrs (tailnetDomain != null) {
+      ${tailnetPattern} = lib.hm.dag.entryBefore [ "local-1password-agent" ] {
+        IdentitiesOnly = "yes";
+        IdentityFile = "~/.ssh/remote-access.pub";
       };
     };
   };

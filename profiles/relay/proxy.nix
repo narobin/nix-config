@@ -1,4 +1,43 @@
-_: {
+{ config, lib, ... }:
+let
+  mailHosts = lib.filterAttrs (_: h: lib.elem "mail" h.roles) config.my.hosts;
+  mailHostNames = lib.attrNames mailHosts;
+  mkBackendServers =
+    portAttr:
+    lib.concatMapStringsSep "\n        " (
+      name:
+      let
+        h = mailHosts.${name};
+      in
+      "server ${name} ${h.tailscaleIpv4}:${toString h.ports.${portAttr}} send-proxy-v2"
+    ) mailHostNames;
+  tailscalePorts = lib.unique (
+    lib.concatMap (h: [
+      h.ports.stalwartSmtp
+      h.ports.stalwartSmtps
+    ]) (lib.attrValues mailHosts)
+  );
+in
+{
+  assertions = [
+    {
+      assertion = mailHosts != { };
+      message = "relay profile requires at least one host with the 'mail' role in my.hosts";
+    }
+  ]
+  ++ lib.concatLists (
+    lib.mapAttrsToList (name: h: [
+      {
+        assertion = h.tailscaleIpv4 != null;
+        message = "mail host '${name}' must have a Tailscale IPv4 address for HAProxy relay";
+      }
+      {
+        assertion = (h.ports ? stalwartSmtp) && (h.ports ? stalwartSmtps);
+        message = "mail host '${name}' must define ports.stalwartSmtp and ports.stalwartSmtps for HAProxy relay";
+      }
+    ]) mailHosts
+  );
+
   services.haproxy = {
     enable = true;
     config = ''
@@ -20,22 +59,21 @@ _: {
         default_backend bk_stalwart_smtp
 
       backend bk_stalwart_smtp
-        server stalwart 100.106.147.120:10025 send-proxy-v2
+        balance roundrobin
+        ${mkBackendServers "stalwartSmtp"}
 
       frontend ft_smtps_465
         bind :465
         default_backend bk_stalwart_smtps
 
       backend bk_stalwart_smtps
-        server stalwart 100.106.147.120:10465 send-proxy-v2
+        balance roundrobin
+        ${mkBackendServers "stalwartSmtps"}
     '';
   };
 
   networking.firewall.interfaces = {
-    "tailscale0".allowedTCPPorts = [
-      10025
-      10465
-    ];
+    "tailscale0".allowedTCPPorts = tailscalePorts;
     "ens3".allowedTCPPorts = [
       25
       465

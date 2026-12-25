@@ -29,12 +29,12 @@ lib.mkIf osConfig.my.profiles.core.enableGui {
       project_panel = {
         dock = "left";
       };
-      ssh_connections = [
-        {
-          host = "vrrr.aegean-penny.ts.net";
-          nickname = "vrrr";
-        }
-      ];
+      ssh_connections =
+        lib.optional (osConfig.my.hosts ? vrrr && osConfig.my.hosts.vrrr.tailnetFqdn != null)
+          {
+            host = osConfig.my.hosts.vrrr.tailnetFqdn;
+            nickname = "vrrr";
+          };
       disable_ai = true;
       # base_keymap = "VSCode";
       vim_mode = true;
