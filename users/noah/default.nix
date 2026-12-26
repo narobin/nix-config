@@ -39,13 +39,14 @@
         ./shell.nix
         ./ssh.nix
         ./neovim.nix
-        ./1password.nix
-        ./matrix.nix
       ];
       gui = [
         ./obsidian.nix
         ./zed.nix
         ./ghostty.nix
+        ./matrix.nix
+        ./1password.nix
+        ./devenv.nix
       ];
       linuxGui = [
         ./chromium.nix

@@ -18,17 +18,6 @@ in
   home.shell.enableFishIntegration = true;
 
   programs = {
-    direnv = {
-      enable = true;
-      nix-direnv.enable = true;
-      enableZshIntegration = true;
-      enableFishIntegration = true;
-    };
-
-    devenv = {
-      enable = true;
-      enableFishIntegration = true;
-    };
 
     zsh = {
       enable = true;

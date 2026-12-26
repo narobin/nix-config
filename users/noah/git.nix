@@ -1,134 +1,154 @@
 {
-  pkgs,
   config,
+  lib,
+  pkgs,
   ...
 }:
 let
-  sshSignPath =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "${pkgs._1password-gui}/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
-    else
-      "${pkgs._1password-gui}/share/1password/op-ssh-sign";
+  sshSignFallback = pkgs.writeShellApplication {
+    name = "git-ssh-sign";
+    runtimeInputs = [ pkgs.openssh ];
+    text = ''
+      if [ -z "''${SSH_AUTH_SOCK:-}" ] || [ ! -S "$SSH_AUTH_SOCK" ]; then
+        agent=""
+        while IFS=' ' read -r key value; do
+          if [ "$key" = "identityagent" ]; then
+            agent="$value"
+            break
+          fi
+        done < <(ssh -G localhost 2>/dev/null)
+        case "$agent" in
+          "" | none | SSH_AUTH_SOCK) agent="" ;;
+          "~/"*) agent="$HOME/''${agent#"~/"}" ;;
+        esac
+        if [ -n "$agent" ] && [ -S "$agent" ]; then
+          export SSH_AUTH_SOCK="$agent"
+        fi
+      fi
+      exec ssh-keygen "$@"
+    '';
+  };
 in
 {
-  home.file.".ssh/git-signing.pub".source = ./resources/git-signing.pub;
-
-  programs.delta = {
-    enable = true;
-    enableGitIntegration = true;
+  home = {
+    file.".ssh/git-signing.pub".source = ./resources/git-signing.pub;
+    packages = [ sshSignFallback ];
   };
 
-  programs.git = {
-    enable = true;
+  programs = {
+    delta = {
+      enable = true;
+      enableGitIntegration = true;
+    };
 
-    settings = {
-      user = {
-        signingkey = "${config.home.homeDirectory}/.ssh/git-signing.pub";
-      };
+    git = {
+      enable = true;
 
-      gpg = {
-        format = "ssh";
-        ssh = {
-          program = sshSignPath;
+      settings = {
+        user = {
+          signingkey = "${config.home.homeDirectory}/.ssh/git-signing.pub";
         };
-      };
 
-      core = {
-        fsmonitor = true;
-        untrackedCache = true;
-      };
+        gpg = {
+          format = "ssh";
+          ssh = {
+            program = lib.mkDefault (lib.getExe sshSignFallback);
+          };
+        };
 
-      color = {
-        ui = "auto";
-      };
+        core = {
+          fsmonitor = true;
+          untrackedCache = true;
+        };
 
-      column = {
-        ui = "auto";
-      };
+        color = {
+          ui = "auto";
+        };
 
-      push = {
-        default = "simple";
-        autoSetupRemote = true;
-        followTags = true;
-      };
+        column = {
+          ui = "auto";
+        };
 
-      pull = {
-        rebase = true;
-      };
+        push = {
+          default = "simple";
+          autoSetupRemote = true;
+          followTags = true;
+        };
 
-      fetch = {
-        prune = true;
-        pruneTags = true;
-      };
+        pull = {
+          rebase = true;
+        };
 
-      rebase = {
-        autosquash = true;
-        autostash = true;
-        updateRefs = true;
-        missingCommitsCheck = "error";
-      };
+        fetch = {
+          prune = true;
+          pruneTags = true;
+        };
 
-      merge = {
-        conflictStyle = "zdiff3";
-        keepBackup = false;
-      };
+        rebase = {
+          autosquash = true;
+          autostash = true;
+          updateRefs = true;
+          missingCommitsCheck = "error";
+        };
 
-      diff = {
-        algorithm = "histogram";
-        renames = true;
-        colorMoved = "plain";
-        mnemonicPrefix = true;
-      };
+        merge = {
+          conflictStyle = "zdiff3";
+          keepBackup = false;
+        };
 
-      grep = {
-        patternType = "perl";
-      };
+        diff = {
+          algorithm = "histogram";
+          renames = true;
+          colorMoved = "plain";
+          mnemonicPrefix = true;
+        };
 
-      commit = {
-        verbose = true;
-        gpgsign = true;
-      };
+        grep = {
+          patternType = "perl";
+        };
 
-      rerere = {
-        enabled = true;
-        autoupdate = true;
-      };
+        commit = {
+          verbose = true;
+          gpgsign = true;
+        };
 
-      help = {
-        autocorrect = "prompt";
-      };
+        rerere = {
+          enabled = true;
+          autoupdate = true;
+        };
 
-      branch = {
-        sort = "-committerdate";
-      };
+        help = {
+          autocorrect = "prompt";
+        };
 
-      tag = {
-        sort = "version:refname";
-      };
+        branch = {
+          sort = "-committerdate";
+        };
 
-      log = {
-        date = "iso";
-      };
+        tag = {
+          sort = "version:refname";
+        };
 
-      feature = {
-        experimental = true;
-      };
+        log = {
+          date = "iso";
+        };
 
-      transfer = {
-        fsckObjects = true;
-      };
+        feature = {
+          experimental = true;
+        };
 
-      url = {
-        "git@github.com:".insteadOf = "https://github.com";
-      };
+        transfer = {
+          fsckObjects = true;
+        };
 
-      init = {
-        defaultBackend = "files";
-        defaultBranch = "master";
-      };
-
-      clone = {
-        defaultBackend = "files";
+        #       init = {
+        #         defaultBackend = "files";
+        #         defaultBranch = "master";
+        #       };
+        #
+        #       clone = {
+        #         defaultBackend = "files";
+        #       };
       };
     };
   };
