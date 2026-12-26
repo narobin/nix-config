@@ -90,6 +90,11 @@ in
             {
               type = "ACME";
               name = "acme";
+              claims = {
+                minTLSCertDuration = "5m";
+                defaultTLSCertDuration = "720h";
+                maxTLSCertDuration = "2160h";
+              };
             }
           ];
         };
