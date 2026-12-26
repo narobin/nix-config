@@ -13,6 +13,11 @@ in
 {
   home.file.".ssh/git-signing.pub".source = ./resources/git-signing.pub;
 
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+  };
+
   programs.git = {
     enable = true;
 

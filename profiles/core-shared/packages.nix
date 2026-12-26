@@ -12,5 +12,14 @@
     moor
     rsync
     ouch
+    openssl
+    bind
+    curl
+    jq
+    lsof
+    whois
+    socat
+    nmap
+    iperf3
   ];
 }

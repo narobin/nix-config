@@ -82,6 +82,13 @@ in
               description = "list of public key files which the user may log in with";
             };
 
+            packages = lib.mkOption {
+              type = lib.types.listOf lib.types.package;
+              default = [ ];
+              example = lib.literalExpression "[ pkgs.yq-go pkgs.sops ]";
+              description = "Packages installed in this user's Home Manager profile on every host";
+            };
+
             home = {
               common = lib.mkOption {
                 type = lib.types.listOf lib.types.path;
@@ -239,6 +246,7 @@ in
         ++ lib.optionals config.my.profiles.core.enableGui inst.home.gui
         ++ lib.optionals (isLinux && config.my.profiles.core.enableGui) inst.home.linuxGui
         ++ lib.optionals (isDarwin && config.my.profiles.core.enableGui) inst.home.darwinGui;
+      home.packages = inst.packages;
       programs.git.settings.user = {
         name = lib.mkIf (inst.name != null) (lib.mkDefault inst.name);
         email = lib.mkIf (inst.idm.mailAddresses != [ ]) (lib.mkDefault (lib.head inst.idm.mailAddresses));

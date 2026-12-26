@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 {
   sops.secrets."noah/hashed_password" = {
     sopsFile = ./secrets.yaml;
@@ -15,6 +15,23 @@
     hashedPasswordFile = config.sops.secrets."noah/hashed_password".path;
     sshKeyFiles = [
       ./resources/remote-access.pub
+    ];
+    packages = with pkgs; [
+      sops
+      age
+      yq-go
+      step-cli
+      doggo
+      trippy
+      dust
+      duf
+      tree
+      hyperfine
+      sd
+      procs
+      nvd
+      nix-tree
+      nix-output-monitor
     ];
     home = {
       common = [

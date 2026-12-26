@@ -169,6 +169,25 @@ in
       enableZshIntegration = true;
     };
 
+    fd.enable = true;
+    bat.enable = true;
+    eza = {
+      enable = true;
+      enableFishIntegration = true;
+      enableZshIntegration = true;
+    };
+    fzf = {
+      enable = true;
+      enableFishIntegration = true;
+      enableZshIntegration = true;
+    };
+    btop = {
+      enable = true;
+      settings.vim_keys = true;
+    };
+    tealdeer.enable = true;
+    nh.enable = true;
+
     zellij.enable = true;
   };
 
