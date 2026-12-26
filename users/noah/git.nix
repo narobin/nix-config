@@ -19,7 +19,7 @@ let
         done < <(ssh -G localhost 2>/dev/null)
         case "$agent" in
           "" | none | SSH_AUTH_SOCK) agent="" ;;
-          "~/"*) agent="$HOME/''${agent#"~/"}" ;;
+          \~/*) agent="$HOME/''${agent:2}" ;;
         esac
         if [ -n "$agent" ] && [ -S "$agent" ]; then
           export SSH_AUTH_SOCK="$agent"
