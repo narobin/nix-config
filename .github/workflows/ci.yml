@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint & security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          # Full history lets gitleaks scan all commits rather than only HEAD.
+          fetch-depth: 0
+
+      - name: Install Lix
+        uses: samueldr/lix-gha-installer-action@v2026-06-15
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Install lint tools
+        run: |
+          set -euo pipefail
+          nixpkgs_rev="$(jq -r '.nodes["nixpkgs-src"].locked.rev' devenv.lock)"
+          nixpkgs_ref="github:NixOS/nixpkgs/${nixpkgs_rev}"
+          nix profile install \
+            "${nixpkgs_ref}#nixfmt" \
+            "${nixpkgs_ref}#statix" \
+            "${nixpkgs_ref}#deadnix" \
+            "${nixpkgs_ref}#gitleaks"
+          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+
+      - name: Check Nix formatting (nixfmt)
+        run: git ls-files -z '*.nix' | xargs -0r nixfmt --check
+
+      - name: Lint Nix code (statix)
+        run: statix check .
+
+      - name: Check unused bindings (deadnix)
+        run: git ls-files -z '*.nix' | xargs -0r deadnix --fail
+
+      - name: Scan secrets (gitleaks)
+        run: gitleaks git --no-banner --redact .
+
+  flake-check:
+    name: Flake check (all hosts)
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Lix
+        uses: samueldr/lix-gha-installer-action@v2026-06-15
+        with:
+          github_access_token: ${{ github.token }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Check flake & NixOS configurations
+        run: nix flake check --all-systems --keep-going
+
+      - name: Evaluate Darwin configurations
+        run: |
+          set -uo pipefail
+          mapfile -t darwin_hosts < <(
+            nix eval --no-write-lock-file --json .#darwinConfigurations --apply 'builtins.attrNames' | jq -r '.[]'
+          )
+          if [ "${#darwin_hosts[@]}" -eq 0 ]; then
+            echo "No darwinConfigurations found."
+            exit 1
+          fi
+          status=0
+          for host in "${darwin_hosts[@]}"; do
+            echo "::group::Evaluate darwinConfigurations.${host}"
+            if ! nix eval --no-write-lock-file --raw ".#darwinConfigurations.${host}.system.drvPath"; then
+              status=1
+            else
+              echo ""
+            fi
+            echo "::endgroup::"
+          done
+          exit "$status"
