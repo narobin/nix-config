@@ -9,7 +9,7 @@ let
       let
         h = mailHosts.${name};
       in
-      "server ${name} ${h.tailscaleIpv4}:${toString h.ports.${portAttr}} send-proxy-v2"
+      "server ${name} ${h.tailscaleIpv4}:${toString h.ports.${portAttr}} send-proxy-v2 check inter 5s fall 3 rise 2"
     ) mailHostNames;
 in
 {
@@ -72,7 +72,7 @@ in
     '';
   };
 
-  networking.firewall.interfaces."ens3".allowedTCPPorts = [
+  networking.firewall.interfaces.${config.my.profiles.relay.externalInterface}.allowedTCPPorts = [
     25
     465
   ];

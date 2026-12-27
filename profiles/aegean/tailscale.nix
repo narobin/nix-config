@@ -1,7 +1,18 @@
 { config, ... }:
+let
+  inherit (config.my) hostName;
+  tailscaleKeyName = "${hostName}/tailscale-key";
+in
 {
-  sops.secrets."vrrr/tailscale-key" = {
-    sopsFile = ../../secrets/vrrr.yaml;
+  assertions = [
+    {
+      assertion = hostName != null;
+      message = "aegean tailscale configuration requires my.hostName to be set";
+    }
+  ];
+
+  sops.secrets.${tailscaleKeyName} = {
+    sopsFile = ../../secrets + "/${hostName}.yaml";
   };
 
   my = {
@@ -9,7 +20,7 @@
       tailscale = {
         enable = true;
         # TODO: make this key file handling more generic
-        authKeyFile = config.sops.secrets."vrrr/tailscale-key".path;
+        authKeyFile = config.sops.secrets.${tailscaleKeyName}.path;
         port = 30002;
       };
       tailscale-butler.enable = true;

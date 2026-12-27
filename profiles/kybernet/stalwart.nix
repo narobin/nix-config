@@ -5,6 +5,7 @@
   ...
 }:
 let
+  profileCfg = config.my.profiles.kybernet;
   currentHost = config.my.hosts.${config.my.hostName};
   relayHosts = lib.filter (h: lib.elem "relay" h.roles) (lib.attrValues config.my.hosts);
   garageS3 = config.services.garage.settings.s3_api;
@@ -134,7 +135,7 @@ in
             reconcile = true;
             objects = {
               primary = {
-                name = "kyber.land";
+                name = profileCfg.baseDomain;
                 dnsManagement = {
                   "@type" = "Automatic";
                   dnsServerId = "#cloudflare";
@@ -181,7 +182,7 @@ in
               oauthClientId
             ];
             claimUsername = "preferred_username";
-            usernameDomain = "kyber.land";
+            usernameDomain = profileCfg.baseDomain;
             claimName = "name";
             claimGroups = "stalwart_groups";
             unscopedTokens = "interoperable";
@@ -214,7 +215,7 @@ in
 
         singletons = {
           SystemSettings = {
-            defaultHostname = "mail.kyber.land";
+            defaultHostname = "mail.${profileCfg.baseDomain}";
             defaultDomainId = "#primary";
             proxyTrustedNetworks = lib.concatMap (h: h.tailscaleIPs) relayHosts;
           };

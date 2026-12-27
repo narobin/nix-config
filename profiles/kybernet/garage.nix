@@ -10,7 +10,7 @@
   };
 
   fileSystems."/var/lib/private/garage-data" = {
-    device = "srv/garage/data";
+    device = "/srv/garage/data";
     fsType = "none";
     options = [ "bind" ];
     depends = [ "/srv" ];
