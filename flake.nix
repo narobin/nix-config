@@ -60,6 +60,15 @@
             (_: { my.hostName = name; })
             home-manager.darwinModules.home-manager
             { home-manager = homeManagerCommon; }
+            {
+              nixpkgs.overlays = [
+                (_final: prev: {
+                  devenv = prev.devenv.override {
+                    libgit2 = prev.libgit2_1 or prev.libgit2;
+                  };
+                })
+              ];
+            }
             sops-nix.darwinModules.sops
             ./hardware/darwin
             ./modules/shared
@@ -82,6 +91,15 @@
               disabledModules = [ "services/mail/stalwart.nix" ];
               # TODO: turn back on once stalwart PR merged
               documentation.doc.enable = false;
+            }
+            {
+              nixpkgs.overlays = [
+                (_final: prev: {
+                  devenv = prev.devenv.override {
+                    libgit2 = prev.libgit2_1 or prev.libgit2;
+                  };
+                })
+              ];
             }
             disko.nixosModules.disko
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"
