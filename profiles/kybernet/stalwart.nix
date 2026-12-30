@@ -17,6 +17,7 @@ let
     smtp = currentHost.ports.stalwartSmtp;
     smtps = currentHost.ports.stalwartSmtps;
     imap = 993;
+    imaps = currentHost.ports.stalwartImaps;
     submissions = 465;
     public = currentHost.ports.stalwartHttps;
   };
@@ -110,6 +111,15 @@ in
                 useTls = true;
                 implicitTls = true;
               };
+              listener-imaps = {
+                name = "imaps";
+                protocol = "imap";
+                bind = [
+                  "[::]:${toString ports.imaps}"
+                ];
+                useTls = true;
+                implicitTls = true;
+              };
               listener-submissions = {
                 name = "submissions";
                 protocol = "smtp";
@@ -121,6 +131,8 @@ in
                 name = "public";
                 protocol = "http";
                 bind = [ "[::]:${toString ports.public}" ];
+                useTls = true;
+                implicitTls = true;
               };
             };
           };
@@ -327,6 +339,8 @@ in
 
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = with ports; [
     imap
+    imaps
+    public
     smtp
     smtps
     submissions

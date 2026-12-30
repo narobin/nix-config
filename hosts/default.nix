@@ -16,6 +16,7 @@ _: {
         ports = {
           stalwartSmtp = 10025;
           stalwartSmtps = 10465;
+          stalwartImaps = 10993;
           stalwartHttps = 10443;
         };
       };

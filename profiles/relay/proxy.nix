@@ -26,8 +26,12 @@ in
         message = "mail host '${name}' must have a Tailscale IPv4 address for HAProxy relay";
       }
       {
-        assertion = (h.ports ? stalwartSmtp) && (h.ports ? stalwartSmtps);
-        message = "mail host '${name}' must define ports.stalwartSmtp and ports.stalwartSmtps for HAProxy relay";
+        assertion =
+          (h.ports ? stalwartSmtp)
+          && (h.ports ? stalwartSmtps)
+          && (h.ports ? stalwartImaps)
+          && (h.ports ? stalwartHttps);
+        message = "mail host '${name}' must define ports.stalwartSmtp, ports.stalwartSmtps, ports.stalwartImaps, and ports.stalwartHttps for HAProxy relay";
       }
     ]) mailHosts
   );
@@ -70,6 +74,17 @@ in
         balance roundrobin
         ${mkBackendServers "stalwartSmtps"}
 
+      frontend ft_imaps_993
+        bind :993
+        stick-table type ip size 100k expire 30s store conn_cur,conn_rate(10s)
+        tcp-request connection track-sc0 src
+        tcp-request connection reject if { sc0_conn_cur gt 20 } || { sc0_conn_rate gt 30 }
+        default_backend bk_stalwart_imaps
+
+      backend bk_stalwart_imaps
+        balance roundrobin
+        ${mkBackendServers "stalwartImaps"}
+
       frontend ft_https_443
         bind :443
         stick-table type ip size 100k expire 30s store conn_cur,conn_rate(10s)
@@ -85,6 +100,8 @@ in
 
   networking.firewall.interfaces.${config.my.profiles.relay.externalInterface}.allowedTCPPorts = [
     25
+    443
     465
+    993
   ];
 }

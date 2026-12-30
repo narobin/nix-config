@@ -24,19 +24,7 @@ in
   my = {
     idm.oauthClients.${oauthClientId}.originUrl = oauthRedirectURLs;
 
-    services = {
-      internalVhosts.${bulwarkDomain}.vhost.locations."/" = {
-        proxyPass = localURL;
-        proxyWebsockets = true;
-        extraConfig = ''
-          # Required for JMAP EventSource (SSE) push notifications.
-          proxy_buffering off;
-        '';
-      };
-      cloudflareTunnels.kybernet.ingress = {
-        ${bulwarkDomain} = localURL;
-      };
-    };
+    services.cloudflareTunnels.kybernet.ingress.${bulwarkDomain} = localURL;
   };
 
   services = {
@@ -65,11 +53,7 @@ in
   };
 
   systemd.services.bulwark = {
-    after = [
-      "stalwart.service"
-      "nginx.service"
-    ];
+    after = [ "stalwart.service" ];
     wants = [ "stalwart.service" ];
-    environment.NODE_EXTRA_CA_CERTS = "${../../certs/root_ca.crt}";
   };
 }
