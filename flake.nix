@@ -24,6 +24,7 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    devenv.url = "github:cachix/devenv";
   };
 
   outputs =
@@ -51,6 +52,14 @@
           ./modules/home
         ];
       };
+      devenvCommon = {
+        nix.settings = {
+          extra-substituters = [ "https://devenv.cachix.org" ];
+          extra-trusted-public-keys = [
+            "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+          ];
+        };
+      };
       mkDarwinHost =
         name: module:
         nix-darwin.lib.darwinSystem {
@@ -60,15 +69,7 @@
             (_: { my.hostName = name; })
             home-manager.darwinModules.home-manager
             { home-manager = homeManagerCommon; }
-            {
-              nixpkgs.overlays = [
-                (_final: prev: {
-                  devenv = prev.devenv.override {
-                    libgit2 = prev.libgit2_1 or prev.libgit2;
-                  };
-                })
-              ];
-            }
+            devenvCommon
             sops-nix.darwinModules.sops
             ./hardware/darwin
             ./modules/shared
@@ -92,15 +93,7 @@
               # TODO: turn back on once stalwart PR merged
               documentation.doc.enable = false;
             }
-            {
-              nixpkgs.overlays = [
-                (_final: prev: {
-                  devenv = prev.devenv.override {
-                    libgit2 = prev.libgit2_1 or prev.libgit2;
-                  };
-                })
-              ];
-            }
+            devenvCommon
             disko.nixosModules.disko
             "${stalwart-pr}/nixos/modules/services/mail/stalwart"
             "${stalwart-pr}/nixos/modules/services/mail/stalwart/provision.nix"

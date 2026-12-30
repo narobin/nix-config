@@ -3,6 +3,7 @@
   config,
   pkgs,
   options,
+  inputs,
   ...
 }:
 let
@@ -246,7 +247,11 @@ in
         ++ lib.optionals config.my.profiles.core.enableGui inst.home.gui
         ++ lib.optionals (isLinux && config.my.profiles.core.enableGui) inst.home.linuxGui
         ++ lib.optionals (isDarwin && config.my.profiles.core.enableGui) inst.home.darwinGui;
-      home.packages = inst.packages;
+      home = {
+        packages = inst.packages ++ [
+          inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv
+        ];
+      };
       programs.git.settings.user = {
         name = lib.mkIf (inst.name != null) (lib.mkDefault inst.name);
         email = lib.mkIf (inst.idm.mailAddresses != [ ]) (lib.mkDefault (lib.head inst.idm.mailAddresses));
