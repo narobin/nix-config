@@ -1,4 +1,5 @@
-_: {
+{ inputs, pkgs, ... }:
+{
   programs = {
     direnv = {
       enable = true;
@@ -9,6 +10,7 @@ _: {
 
     devenv = {
       enable = true;
+      package = inputs.devenv.packages.${pkgs.stdenv.hostPlatform.system}.devenv;
       enableFishIntegration = true;
     };
   };
