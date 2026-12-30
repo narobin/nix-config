@@ -69,6 +69,17 @@ in
       backend bk_stalwart_smtps
         balance roundrobin
         ${mkBackendServers "stalwartSmtps"}
+
+      frontend ft_https_443
+        bind :443
+        stick-table type ip size 100k expire 30s store conn_cur,conn_rate(10s)
+        tcp-request connection track-sc0 src
+        tcp-request connection reject if { sc0_conn_cur gt 20 } || { sc0_conn_rate gt 30 }
+        default_backend bk_stalwart_https
+
+      backend bk_stalwart_https
+        balance roundrobin
+        ${mkBackendServers "stalwartHttps"}
     '';
   };
 

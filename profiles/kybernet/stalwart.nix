@@ -18,6 +18,7 @@ let
     smtps = currentHost.ports.stalwartSmtps;
     imap = 993;
     submissions = 465;
+    public = currentHost.ports.stalwartHttps;
   };
   oauthRedirectURLs = [
     "${stalwartURL}/account/oauth/callback"
@@ -115,6 +116,11 @@ in
                 bind = [ "[::]:${toString ports.submissions}" ];
                 useTls = true;
                 implicitTls = true;
+              };
+              listener-public = {
+                name = "public";
+                protocol = "http";
+                bind = [ "[::]:${toString ports.public}" ];
               };
             };
           };

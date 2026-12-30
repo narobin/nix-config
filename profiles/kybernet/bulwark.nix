@@ -1,8 +1,9 @@
 { config, ... }:
 let
-  bulwarkDomain = "webmail.internal";
+  profileCfg = config.my.profiles.kybernet;
+  bulwarkDomain = "webmail.${profileCfg.baseDomain}";
   bulwarkURL = "https://${bulwarkDomain}";
-  stalwartURL = "https://mail.internal";
+  stalwartURL = "https://mail.${profileCfg.baseDomain}";
   port = 8082;
   # Reuse Stalwart's Kanidm client so issuer and JWKS match Directory.objects.kanidm.
   oauthClientId = "stalwart-webui";
@@ -13,6 +14,7 @@ let
   secretTemplate = {
     sopsFile = ./secrets.yaml;
   };
+  localURL = "http://localhost:${toString port}";
 in
 {
   sops.secrets = {
@@ -22,13 +24,18 @@ in
   my = {
     idm.oauthClients.${oauthClientId}.originUrl = oauthRedirectURLs;
 
-    services.internalVhosts.${bulwarkDomain}.vhost.locations."/" = {
-      proxyPass = "http://localhost:${toString port}";
-      proxyWebsockets = true;
-      extraConfig = ''
-        # Required for JMAP EventSource (SSE) push notifications.
-        proxy_buffering off;
-      '';
+    services = {
+      internalVhosts.${bulwarkDomain}.vhost.locations."/" = {
+        proxyPass = localURL;
+        proxyWebsockets = true;
+        extraConfig = ''
+          # Required for JMAP EventSource (SSE) push notifications.
+          proxy_buffering off;
+        '';
+      };
+      cloudflareTunnels.kybernet.ingress = {
+        ${bulwarkDomain} = localURL;
+      };
     };
   };
 
