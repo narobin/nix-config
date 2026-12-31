@@ -16,6 +16,8 @@ _: {
         "vaultwarden_users"
         "miniflux_users"
         "matrix_users"
+        "stalwart_users"
+        "stalwart_kybermen"
       ];
     };
   };
