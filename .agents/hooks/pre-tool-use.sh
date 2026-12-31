@@ -54,7 +54,7 @@ check_file_path() {
     return 0
   fi
 
-  if [ "$action" = "write" ] && is_inside_artifacts "$canon_target"; then
+  if is_inside_artifacts "$canon_target"; then
     local art_rel=""
     if [ "$canon_target" != "$CANON_ARTIFACT_DIR" ]; then
       art_rel="${canon_target#"$CANON_ARTIFACT_DIR"/}"
@@ -63,6 +63,26 @@ check_file_path() {
       emit_deny "Blocked access to '$art_rel': sops and secret files are strictly prohibited."
     fi
     return 0
+  fi
+
+  if [ "$action" = "read" ] && [ -n "${HOME:-}" ]; then
+    local canon_home=""
+    canon_home="$(canon_path "$HOME" "/" 2>/dev/null || true)"
+    if [ -n "$canon_home" ] && [ "$canon_home" != "/" ]; then
+      case "$canon_target" in
+        "$canon_home/.gemini/antigravity/builtin/skills/"* \
+        | "$canon_home/.gemini/antigravity/mcp/"* \
+        | "$canon_home/.gemini/config/skills/"* \
+        | "$canon_home/.gemini/config/plugins/"*"/skills/"* \
+        | "$canon_home/.agents/skills/"*)
+          local home_rel="${canon_target#"$canon_home"/}"
+          if is_secret_relpath "$home_rel"; then
+            emit_deny "Blocked access to '$home_rel': sops and secret files are strictly prohibited."
+          fi
+          return 0
+          ;;
+      esac
+    fi
   fi
 
   emit_deny "Blocked access to '$canon_target': files outside the repository are prohibited."
