@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 let
   profileCfg = config.my.profiles.kybernet;
   bulwarkDomain = "webmail.${profileCfg.baseDomain}";
@@ -47,6 +47,18 @@ in
           extraScopes = "urn:stalwart:oauth:scope:full";
         };
       };
+      plugins = with pkgs.bulwark-plugins; [
+        {
+          package = calendar-agenda;
+        }
+        {
+          package = mkBulwarkPlugin {
+            name = "gruvbox";
+            version = "1.0.2";
+            hash = "sha256-110f7148e5b469f289847ff514576ac23795264e3bfae300895e5e894871bd60";
+          };
+        }
+      ];
     };
 
     stalwart.provision.singletons.Http.usePermissiveCors = true;
