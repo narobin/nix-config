@@ -18,9 +18,6 @@ Inspect or update `flake.nix` inputs safely and verify all NixOS and `nix-darwin
      nix flake update <input>
      ```
 
-3. Verify all 4 host targets (`vrrr`, `astropath`, `codifier`, `throne-console`) and review lockfile changes:
-   - Run the `verify-nix` workflow (`./.agents/skills/verify-nix/scripts/verify.sh` or `direnv exec . ./.agents/skills/verify-nix/scripts/verify.sh`).
+3. Review lockfile changes and hand off deployment to the user:
    - Inspect `git diff flake.lock` (or summarize updated revisions) to confirm only expected inputs changed.
-
-4. Hand off deployment to the user:
-   - Report exact evaluation status for all targets so the user can run `rebuild`/`switch` manually. Never run `nixos-rebuild switch` or `darwin-rebuild switch`.
+   - The `Stop` hook automatically evaluates all 4 host targets (`vrrr`, `astropath`, `codifier`, `throne-console`) when you finish; hand off `rebuild`/`switch` to the user. Never run `nixos-rebuild switch` or `darwin-rebuild switch`.

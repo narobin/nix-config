@@ -24,6 +24,3 @@ Create a new NixOS, `nix-darwin`, or homelab service profile conforming to repos
 4. Handle secrets safely:
    - Declare required `sops.secrets` or `sops.templates` placeholders in Nix.
    - Stop and ask the user to provision the encrypted keys manually—do not attempt to read, decrypt, or edit encrypted `sops` secrets.
-
-5. Validate the changes:
-   - Follow the `verify-nix` skill (`./.agents/skills/verify-nix/scripts/verify.sh` or `direnv exec . ./.agents/skills/verify-nix/scripts/verify.sh`).

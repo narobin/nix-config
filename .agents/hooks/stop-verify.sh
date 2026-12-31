@@ -61,19 +61,44 @@ for rel in "${DIRTY_FILES[@]}"; do
   fi
 done
 
-if [ "${#NIX_FILES[@]}" -gt 0 ]; then
-  if command -v nixfmt >/dev/null 2>&1; then
-    FMT_ERR="$(nixfmt --check "${NIX_FILES[@]}" 2>&1)" || emit_continue "nixfmt check failed:
-$FMT_ERR"
+run_lint_tool() {
+  local tool="$1"
+  shift
+  if command -v "$tool" >/dev/null 2>&1; then
+    "$tool" "$@"
+  elif command -v direnv >/dev/null 2>&1; then
+    direnv exec "$REPO_ROOT" "$tool" "$@"
+  else
+    return 0
   fi
+}
+
+run_statix_check() {
   if command -v statix >/dev/null 2>&1; then
-    STATIX_ERR="$(run_statix_errfmt "${NIX_FILES[@]}" 2>&1)" || emit_continue "statix error-level check failed:
+    run_statix_errfmt "$@"
+  elif command -v direnv >/dev/null 2>&1; then
+    local status=0 file out
+    for file in "$@"; do
+      [ -f "$file" ] || continue
+      out="$(direnv exec "$REPO_ROOT" statix check -o errfmt "$file" 2>/dev/null || true)"
+      if printf '%s\n' "$out" | grep -Eq '>[0-9]+:[0-9]+:E(rror)?:'; then
+        printf '%s\n' "$out" >&2
+        status=1
+      fi
+    done
+    return "$status"
+  else
+    return 0
+  fi
+}
+
+if [ "${#NIX_FILES[@]}" -gt 0 ]; then
+  FMT_ERR="$(run_lint_tool nixfmt --check "${NIX_FILES[@]}" 2>&1)" || emit_continue "nixfmt check failed:
+$FMT_ERR"
+  STATIX_ERR="$(run_statix_check "${NIX_FILES[@]}" 2>&1)" || emit_continue "statix error-level check failed:
 $STATIX_ERR"
-  fi
-  if command -v deadnix >/dev/null 2>&1; then
-    DEADNIX_ERR="$(deadnix --fail "${NIX_FILES[@]}" 2>&1)" || emit_continue "deadnix check failed:
+  DEADNIX_ERR="$(run_lint_tool deadnix --fail "${NIX_FILES[@]}" 2>&1)" || emit_continue "deadnix check failed:
 $DEADNIX_ERR"
-  fi
 fi
 
 TREE_HASH="$(

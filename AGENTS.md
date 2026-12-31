@@ -27,4 +27,4 @@ Multi-host Nix flake managing NixOS servers, workstations, and macOS (nix-darwin
 ## Option Lookup & Verification
 
 - Before editing or adding options/packages, verify NixOS, Home Manager, nix-darwin, and Nixvim symbols with `nix-mcp_nixos-mcp` (`nix` / `nix_versions`), and check third-party module docs with Context7.
-- Validate changes using `verify-nix` (`direnv exec . check` + lint).
+- Formatting, `statix`/`deadnix` lints, `nix flake check`, and `darwinConfigurations` eval run automatically via the `Stop` hook (`.agents/hooks/stop-verify.sh`) when work finishes—do not run them manually unless debugging a failure.
