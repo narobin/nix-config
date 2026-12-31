@@ -2,6 +2,8 @@ _: {
   programs.nixvim = {
     enable = true;
 
+    colorschemes.gruvbox.enable = true;
+
     opts = {
       # Indentation & tabs
       expandtab = true;

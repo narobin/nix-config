@@ -8,6 +8,9 @@
     enableFishIntegration = true;
     enableZshIntegration = true;
 
-    settings = { };
+    settings = {
+      # Conditional theme pair works around ghostty-org/ghostty#13604 so mode 2031 / DSR 996 tracks OS appearance.
+      theme = "light:Gruvbox Light,dark:Gruvbox Dark";
+    };
   };
 }

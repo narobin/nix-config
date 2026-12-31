@@ -40,6 +40,16 @@ let
   inherit (config.my.network) tailnetDomain;
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   joinStr = list: lib.strings.concatStringsSep "," list;
+  sshBanner = pkgs.writeText "ssh-banner" ''
+    ====================================================================
+     WARNING: AUTHORIZED ACCESS ONLY - KYBERNET DEVICE
+    ====================================================================
+     This system is a private Kybernet device. Unauthorized access,
+     probing, or use is strictly prohibited. All connections and
+     activity may be monitored, logged, and audited. Disconnect
+     immediately if you are not an authorized user.
+    ====================================================================
+  '';
 in
 {
   config = lib.mkMerge [
@@ -59,6 +69,7 @@ in
           CASignatureAlgorithms ${joinStr allowedCASignatureAlgorithms}
           Ciphers ${joinStr allowedCiphers}
           MACs ${joinStr allowedMACS}
+          SendEnv COLORTERM
       ''
       + lib.optionalString (tailnetDomain != null) ''
 
@@ -107,6 +118,12 @@ in
           ClientAliveInterval = 300;
           ClientAliveCountMax = 2;
           LogLevel = "VERBOSE";
+          Banner = "${sshBanner}";
+          AcceptEnv = [
+            "LANG"
+            "LC_*"
+            "COLORTERM"
+          ];
           KexAlgorithms = allowedKexAlgorithms;
           Ciphers = allowedCiphers;
           Macs = allowedMACS;
@@ -133,6 +150,8 @@ in
           ClientAliveInterval 300
           ClientAliveCountMax 2
           LogLevel VERBOSE
+          Banner ${sshBanner}
+          AcceptEnv LANG LC_* COLORTERM
           KexAlgorithms ${joinStr allowedKexAlgorithms}
           HostKeyAlgorithms ${joinStr allowedHostKeyAlgorithms}
           PubkeyAcceptedAlgorithms ${joinStr allowedPublicKeyAlgorithms}
